@@ -93,17 +93,7 @@ fun CtrlSectionLabel(text: String, modifier: Modifier = Modifier, color: Color =
 /** The "<NAME>/CTRL" wordmark with the slash in the accent. [name] is e.g. "PROX". */
 @Composable
 fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
-    Text(
-        buildAnnotatedString {
-            append(name.uppercase())
-            withStyle(SpanStyle(color = CtrlColors.AccentText)) { append("/") }
-            append("CTRL")
-        },
-        style = CtrlType.Wordmark,
-        color = CtrlColors.Text,
-        modifier = modifier,
-        maxLines = 1,
-    )
+    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
 // ---------- Cards ----------
@@ -113,7 +103,7 @@ fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
 fun CtrlCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
+    contentPadding: PaddingValues = PaddingValues(vertical = 16.dp),
     color: Color = CtrlColors.Surface,
     borderColor: Color = CtrlColors.Outline,
     shape: Shape = CtrlShapes.Card,
@@ -123,7 +113,7 @@ fun CtrlCard(
         shape = shape,
         color = color,
         contentColor = CtrlColors.Text,
-        border = BorderStroke(1.dp, borderColor),
+        border = null,
         modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier),
     ) {
         Column(Modifier.padding(contentPadding), content = content)
@@ -139,11 +129,11 @@ fun CtrlHeroCard(
 ) {
     Surface(
         shape = CtrlShapes.Hero,
-        color = CtrlColors.Accent,
-        contentColor = CtrlColors.OnAccent,
+        color = Color.Transparent,
+        contentColor = CtrlColors.Text,
         modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clip(CtrlShapes.Hero).clickable(onClick = onClick) else Modifier),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
     }
 }
 

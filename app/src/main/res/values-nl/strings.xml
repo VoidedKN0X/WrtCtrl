@@ -785,4 +785,7 @@
     <string name="sx_confirm_kept">Staan al op deze telefoon en blijven zoals ze zijn: %1$s</string>
     <string name="sx_confirm_never">De app-vergrendeling, bewaarde wachtwoorden, vertrouwde certificaten en routers die je al hebt, veranderen niet. Achtergrondcontroles blijven zoals ze zijn.</string>
     <string name="sx_http_body">Deze routers in het bestand hebben een http://-adres:\n%1$s\n\nDan worden je routerwachtwoord, je sessie en alles wat WrtCtrl toont en verandert onversleuteld verstuurd. Dat is prima op je thuisnetwerk of via een VPN, maar riskant op elke andere plek. Annuleren voegt al de rest toe en laat deze weg.</string>
+    <string name="pulse_appearance">Weergave</string>
+    <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
+    <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
 </resources>

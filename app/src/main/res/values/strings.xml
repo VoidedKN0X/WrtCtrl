@@ -815,4 +815,7 @@
     <string name="sx_confirm_kept">Already on this phone, left as they are: %1$s</string>
     <string name="sx_confirm_never">The app lock, saved passwords, trusted certificates and routers you already have don’t change. Background checks stay as they are.</string>
     <string name="sx_http_body">These routers in the file have an http:// address:\n%1$s\n\nThen your router password, your session and everything WrtCtrl shows and changes are sent unencrypted. That’s fine on your home network or a VPN, but risky anywhere else. Cancel adds everything else and leaves these out.</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

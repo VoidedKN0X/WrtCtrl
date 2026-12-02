@@ -784,4 +784,7 @@
     <string name="sx_confirm_kept">Déjà sur ce téléphone, laissés tels quels : %1$s</string>
     <string name="sx_confirm_never">Le verrouillage de l’appli, les mots de passe enregistrés, les certificats de confiance et les routeurs que vous avez déjà ne changent pas. Les vérifications en arrière-plan restent telles quelles.</string>
     <string name="sx_http_body">Ces routeurs du fichier ont une adresse http:// :\n%1$s\n\nVotre mot de passe du routeur, votre session et tout ce que WrtCtrl affiche et modifie sont alors envoyés sans chiffrement. C’est acceptable sur votre réseau domestique ou un VPN, mais risqué partout ailleurs. Annuler ajoute tout le reste et laisse ceux-ci de côté.</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>

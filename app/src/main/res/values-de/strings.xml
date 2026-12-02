@@ -784,4 +784,7 @@
     <string name="sx_confirm_kept">Schon auf diesem Handy, bleiben unverändert: %1$s</string>
     <string name="sx_confirm_never">App-Sperre, gespeicherte Passwörter, vertrauenswürdige Zertifikate und Router, die du schon hast, ändern sich nicht. Hintergrundprüfungen bleiben, wie sie sind.</string>
     <string name="sx_http_body">Diese Router in der Datei haben eine http://-Adresse:\n%1$s\n\nDann werden dein Router-Passwort, deine Sitzung und alles, was WrtCtrl anzeigt und ändert, unverschlüsselt gesendet. Im Heimnetz oder über ein VPN ist das in Ordnung, überall sonst riskant. „Abbrechen“ fügt alles andere hinzu und lässt diese weg.</string>
+    <string name="pulse_appearance">Darstellung</string>
+    <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
+    <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
 </resources>

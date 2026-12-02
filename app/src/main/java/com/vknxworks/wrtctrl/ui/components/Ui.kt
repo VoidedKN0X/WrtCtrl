@@ -199,7 +199,7 @@ fun Group(
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
         if (title != null) {
-            CtrlSectionLabel(title, Modifier.padding(start = 4.dp, bottom = 8.dp))
+            CtrlSectionLabel(title, Modifier.padding(start = 16.dp, bottom = 8.dp))
         }
         CtrlCard(contentPadding = PaddingValues(0.dp)) {
             // Each row is its own child, so dividers go between rows (and never around hidden ones).
@@ -210,7 +210,7 @@ fun Group(
                 footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = CtrlColors.Muted,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp),
             )
         }
     }

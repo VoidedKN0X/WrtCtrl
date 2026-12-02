@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.settings
 
+import com.vknxworks.wrtctrl.ui.theme.PulseAccent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -72,6 +73,14 @@ fun SettingsScreen() {
             val bioFailed = stringResource(R.string.lock_fingerprint_failed)
             val bioTitle = stringResource(R.string.lock_fingerprint_prompt_title)
             val bioSubtitle = stringResource(R.string.lock_fingerprint_prompt_subtitle)
+            Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+                GroupSwitch(
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+                    checked = PulseAccent.enabled,
+                    onChange = { PulseAccent.set(it) },
+                )
+            }
             Group(stringResource(R.string.group_privacy), footer = stringResource(R.string.lock_footer) + "\n\n" + stringResource(R.string.hide_content_footer)) {
                 GroupSwitch(
                     stringResource(R.string.lock_app),
