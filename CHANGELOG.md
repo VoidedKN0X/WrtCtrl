@@ -4,6 +4,15 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.11.0 (2026-12-02)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Changed
+
+- **The Pulse ring on the main screen.** The overview's WAN speed is now a glowing ring: the download speed, lit for its share of the fastest moment in the graph, with the upload speed under it.
+- **The status bar follows the theme.** The strip behind the clock and icons now shows the app's soft accent glow over its background instead of plain black (or white), and lists scroll softly under it instead of stopping at a hard edge.
+
 ## v1.10.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

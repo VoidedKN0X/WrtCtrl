@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.overview
 
+import com.vknxworks.wrtctrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -188,22 +189,17 @@ private fun Header(name: String, online: Boolean, version: String, uptime: Long?
 private fun ThroughputCard(points: List<RatePoint>, wan: NetInterface?) {
     val last = points.lastOrNull()
     Column(Modifier.padding(horizontal = Gutter, vertical = 6.dp)) {
-        CtrlHeroCard {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.wan_throughput).uppercase(), style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
-                if (wan != null) Text(wan.statsDevice.uppercase(), style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold))
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.rate_down).uppercase(), style = CtrlType.Label)
-                    Text(last?.let { formatRate(it.down) } ?: "—", style = CtrlType.Readout)
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.rate_up).uppercase(), style = CtrlType.Label)
-                    Text(last?.let { formatRate(it.up) } ?: "—", style = CtrlType.Readout)
-                }
-            }
-        }
+        // Pulse: the WAN download speed inside one glowing ring, lit for its share of the fastest moment shown.
+        val down = last?.let { formatRate(it.down) }
+        val peak = points.maxOfOrNull { it.down } ?: 0.0
+        PulseRingHero(
+            value = down?.substringBeforeLast(' ') ?: "—",
+            unit = down?.substringAfterLast(' ', "")?.ifBlank { null }?.let { " $it" },
+            label = stringResource(R.string.rate_down),
+            fraction = if (last != null && peak > 0) (last.down / peak).toFloat() else 0f,
+            line = stringResource(R.string.rate_up) + " " + (last?.let { formatRate(it.up) } ?: "—"),
+            sub = listOfNotNull(stringResource(R.string.wan_throughput), wan?.statsDevice).joinToString(", "),
+        )
         if (points.size >= 2) {
             CtrlCard(Modifier.padding(top = 10.dp)) {
                 LineChart(

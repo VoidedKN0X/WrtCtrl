@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.nav
 
+import com.vknxworks.wrtctrl.ui.theme.PulseStatusBar
 import com.vknxworks.wrtctrl.ui.theme.pulseGlow
 import com.vknxworks.wrtctrl.ui.theme.LocalCtrlColors
 import androidx.annotation.StringRes
@@ -174,6 +175,7 @@ private fun MainScaffold() {
                     onSelect = ::selectTab,
                 )
             }
+            PulseStatusBar(LocalCtrlColors.current.isDark)
         }
     }
 }
