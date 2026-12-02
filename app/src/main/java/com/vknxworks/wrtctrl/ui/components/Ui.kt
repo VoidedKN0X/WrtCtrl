@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.components
 
+import com.vknxworks.wrtctrl.ui.theme.pulseBackground
 import com.vknxworks.wrtctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -84,7 +85,7 @@ fun ScreenTopBar(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(CtrlColors.Background)
+            .pulseBackground()
             .statusBarsPadding()
             .heightIn(min = 64.dp)
             .padding(start = Gutter, end = 12.dp, top = 8.dp, bottom = 8.dp),

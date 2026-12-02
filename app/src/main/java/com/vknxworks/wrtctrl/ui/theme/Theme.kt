@@ -341,8 +341,8 @@ fun SignalSystemBars(activity: ComponentActivity) {
 
 /** The bar style for [dark]; used before the first frame too. */
 fun signalBarStyle(dark: Boolean): SystemBarStyle =
-    if (dark) SystemBarStyle.dark(CtrlColors.Dark.background.toArgb())
-    else SystemBarStyle.light(CtrlColors.Light.background.toArgb(), CtrlColors.Light.background.toArgb())
+    if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+    else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
 
 /** Whether the phone is in dark mode, outside of composition. */
 fun Context.isSystemDark(): Boolean =

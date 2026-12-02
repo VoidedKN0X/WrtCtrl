@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.nav
 
+import com.vknxworks.wrtctrl.ui.theme.pulseBackground
 import com.vknxworks.wrtctrl.ui.theme.PulseStatusBar
 import com.vknxworks.wrtctrl.ui.theme.pulseGlow
 import com.vknxworks.wrtctrl.ui.theme.LocalCtrlColors
@@ -84,7 +85,7 @@ import androidx.navigation.toRoute
 fun AppRoot() {
     val c = LocalContext.current.container
     val routers by c.sessions.routers.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         if (routers.isEmpty()) {
             // First start (or every router removed): setup fills the screen, no tabs.
             SetupScreen(onDone = {}, onCancel = null)
@@ -142,7 +143,7 @@ private fun MainScaffold() {
                 // Tablets, unfolded foldables and landscape: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = CtrlColors.Background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))
