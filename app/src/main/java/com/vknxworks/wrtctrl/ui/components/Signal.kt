@@ -103,7 +103,7 @@ fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
 fun CtrlCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    contentPadding: PaddingValues = PaddingValues(vertical = 16.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
     color: Color = CtrlColors.Surface,
     borderColor: Color = CtrlColors.Outline,
     shape: Shape = CtrlShapes.Card,
