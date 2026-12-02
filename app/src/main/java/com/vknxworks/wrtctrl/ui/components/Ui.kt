@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.components
 
+import com.vknxworks.wrtctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,7 +71,7 @@ import com.vknxworks.wrtctrl.ui.theme.Gutter
 // ---------- Top bars ----------
 
 /**
- * Top bar for pushed screens: a 44dp square back button and the title in Instrument Sans, on the
+ * Top bar for pushed screens: a 44dp square back button and the title in the system font, on the
  * background (no Material fill). Handles the status bar inset itself.
  */
 @Composable
@@ -131,10 +132,10 @@ fun TabTitle(
         if (showTitle) {
             Text(
                 title,
-                style = CtrlType.Headline,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = Gutter, end = Gutter, top = 10.dp, bottom = 10.dp),
+                modifier = Modifier.padding(start = Gutter, end = Gutter, top = 0.dp, bottom = 10.dp),
             )
         }
     }
@@ -218,7 +219,9 @@ fun Group(
 
 @Composable
 private fun RowIcon(icon: ImageVector, tint: Color) {
-    Icon(icon, null, Modifier.size(20.dp), tint = tint)
+    Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile), contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(18.dp), tint = if (tint == CtrlColors.Muted) CtrlColors.Text else tint)
+    }
     Spacer(Modifier.width(14.dp))
 }
 

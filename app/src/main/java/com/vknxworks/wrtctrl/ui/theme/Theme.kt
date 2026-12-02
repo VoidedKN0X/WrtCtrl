@@ -213,15 +213,8 @@ private fun schemeFor(p: CtrlPalette): ColorScheme = if (p.isDark) {
     )
 }
 
-// Instrument Sans ships as one variable font (300-700); each weight is a variation of it.
-private fun instrumentSans(weight: Int) = Font(
-    R.font.instrument_sans,
-    FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)
-
 /** All UI text and headings. */
-val InstrumentSans = FontFamily(instrumentSans(400), instrumentSans(500), instrumentSans(600), instrumentSans(700))
+val SystemSans: FontFamily = FontFamily.Default
 
 /** Numbers, data readouts, section labels and the wordmark. */
 val JetBrainsMono = FontFamily(
@@ -231,7 +224,7 @@ val JetBrainsMono = FontFamily(
 )
 
 private fun style(size: Int, line: Int, weight: Int, tracking: Double = 0.0) = TextStyle(
-    fontFamily = InstrumentSans,
+    fontFamily = SystemSans,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = FontWeight(weight),
@@ -259,23 +252,23 @@ private val AppTypography = Typography(
 /** The Signal type roles that Material's scale doesn't have. */
 object CtrlType {
     /** Section labels: mono, upper case, wide tracking (use with [CtrlColors.Muted]). */
-    val Label = TextStyle(fontFamily = InstrumentSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
+    val Label = TextStyle(fontFamily = SystemSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
     /** The "PROX/CTRL" wordmark. */
-    val Wordmark = TextStyle(fontFamily = InstrumentSans, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)
+    val Wordmark = TextStyle(fontFamily = SystemSans, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)
     /** Small data readouts: IDs, states, sizes. */
-    val Mono = TextStyle(fontFamily = InstrumentSans, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
+    val Mono = TextStyle(fontFamily = SystemSans, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
     /** Status words in list rows ("RUN", "STOP"). */
-    val MonoStatus = TextStyle(fontFamily = InstrumentSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
+    val MonoStatus = TextStyle(fontFamily = SystemSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
     /** Hero / display title (node name). */
-    val Display = TextStyle(fontFamily = InstrumentSans, fontSize = 56.sp, lineHeight = 54.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.04).em)
+    val Display = TextStyle(fontFamily = SystemSans, fontSize = 56.sp, lineHeight = 54.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.04).em)
     /** Page headline. */
-    val Headline = TextStyle(fontFamily = InstrumentSans, fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em)
+    val Headline = TextStyle(fontFamily = SystemSans, fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em)
     /** The giant number on a hero card. */
-    val BigNumber = TextStyle(fontFamily = InstrumentSans, fontSize = 64.sp, lineHeight = 58.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.05).em)
+    val BigNumber = TextStyle(fontFamily = SystemSans, fontSize = 64.sp, lineHeight = 58.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.05).em)
     /** A medium readout on a secondary card ("38.4 / 64 GB"). */
-    val Readout = TextStyle(fontFamily = InstrumentSans, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em)
+    val Readout = TextStyle(fontFamily = SystemSans, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em)
     /** PIN pad digits. */
-    val Key = TextStyle(fontFamily = InstrumentSans, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium)
+    val Key = TextStyle(fontFamily = SystemSans, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium)
 }
 
 /** Corner radii of the Signal look. */

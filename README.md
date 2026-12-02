@@ -502,6 +502,6 @@ Native Android apps for self-hosted services and everyday tools, all with the sa
 
 WrtCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The bundled vendor list is from [oui-data](https://github.com/silverwind/oui-data) (BSD-2-Clause, see `app/src/main/assets/licenses/oui-data-LICENSE.txt`). The bundled fonts are licensed under the SIL Open Font License 1.1: [Instrument Sans](https://github.com/Instrument/instrument-sans) (see `FONT-LICENSE-InstrumentSans.txt`) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (see `FONT-LICENSE-JetBrainsMono.txt`).
+The bundled vendor list is from [oui-data](https://github.com/silverwind/oui-data) (BSD-2-Clause, see `app/src/main/assets/licenses/oui-data-LICENSE.txt`). The bundled [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font is licensed under the SIL Open Font License 1.1 (see `FONT-LICENSE-JetBrainsMono.txt`).
 
 WrtCtrl is an independent app and isn't made by or affiliated with the OpenWrt project. OpenWrt is a registered trademark of Software Freedom Conservancy.
