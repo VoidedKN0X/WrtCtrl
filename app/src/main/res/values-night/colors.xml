@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Signal Dark. -->
-    <color name="window_bg">#FF08080A</color>
+    <color name="window_bg">#000000</color>
 
     <!-- Notification accent: the accent text colour of each theme. -->
     <color name="notification_accent">#FFB48CFF</color>

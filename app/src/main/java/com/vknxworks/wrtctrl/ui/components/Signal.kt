@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.components
 
+import com.vknxworks.wrtctrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -258,7 +259,7 @@ fun CtrlSwitch(
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchTrackOff, label = "switch-track")
     val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.Stopped, label = "switch-knob")
     val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "switch-x")
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(percent = 50)
     Box(
         modifier
             .size(width = 52.dp, height = 32.dp)
@@ -284,7 +285,7 @@ fun CtrlSwitch(
             Modifier
                 .offset(x = x)
                 .size(24.dp)
-                .clip(RoundedCornerShape(7.dp))
+                .clip(RoundedCornerShape(percent = 50))
                 .background(if (enabled) knob else knob.copy(alpha = 0.5f)),
         )
     }
@@ -303,10 +304,10 @@ fun CtrlButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 48.dp),
-        shape = CtrlShapes.Button,
+        shape = RoundedCornerShape(percent = 50),
         colors = ButtonDefaults.buttonColors(
-            containerColor = CtrlColors.Accent,
-            contentColor = CtrlColors.OnAccent,
+            containerColor = PulseColors.Strong,
+            contentColor = PulseColors.OnStrong,
             disabledContainerColor = CtrlColors.Raised,
             disabledContentColor = CtrlColors.Stopped,
         ),

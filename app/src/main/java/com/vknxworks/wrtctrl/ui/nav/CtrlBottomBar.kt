@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.nav
 
+import com.vknxworks.wrtctrl.ui.theme.PulseColors
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -74,7 +75,7 @@ fun CtrlBottomBar(
                     .height(48.dp)
                     .widthIn(min = 48.dp)
                     .clip(ItemShape)
-                    .background(if (selected) CtrlColors.Accent else CtrlColors.Surface.copy(alpha = 0f))
+                    .background(if (selected) PulseColors.Strong else CtrlColors.Surface.copy(alpha = 0f))
                     .selectable(
                         selected = selected,
                         onClick = {
@@ -92,12 +93,12 @@ fun CtrlBottomBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (selected) {
-                    Icon(item.icon, contentDescription = null, tint = CtrlColors.OnAccent, modifier = Modifier.size(20.dp))
+                    Icon(item.icon, contentDescription = null, tint = PulseColors.OnStrong, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         item.label,
                         style = MaterialTheme.typography.labelLarge,
-                        color = CtrlColors.OnAccent,
+                        color = PulseColors.OnStrong,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

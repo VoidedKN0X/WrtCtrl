@@ -1,6 +1,6 @@
 # WrtCtrl
 
-Android app for managing an OpenWrt router through its ubus JSON-RPC API (`/ubus` via uhttpd + rpcd, the API LuCI uses). Part of the VKNXWorks Ctrl series: same look, structure and libraries as ProxCtrl, AdCtrl and the other Ctrl apps (Kotlin, Compose, Material 3, manual `AppContainer` DI, OkHttp + kotlinx.serialization, Ctrl / Signal look with a floating tab bar). No Firebase, Google Play Services, WebView or any other Google library: it must build for F-Droid.
+Android app for managing an OpenWrt router through its ubus JSON-RPC API (`/ubus` via uhttpd + rpcd, the API LuCI uses). Part of the VKNXWorks Ctrl series: same look, structure and libraries as ProxCtrl, AdCtrl and the other Ctrl apps (Kotlin, Compose, Material 3, manual `AppContainer` DI, OkHttp + kotlinx.serialization, Ctrl / Pulse look with a floating tab bar). No Firebase, Google Play Services, WebView or any other Google library: it must build for F-Droid.
 
 ## Working on this repo
 

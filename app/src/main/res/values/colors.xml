@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Signal Light window background (values-night has the dark one). -->
-    <color name="window_bg">#FFF5F5F1</color>
+    <color name="window_bg">#F3F4F7</color>
     <color name="ic_bg">#FF121418</color>
 
     <!-- The accent fill is the same in both themes. -->
     <color name="signal_accent">#FFB48CFF</color>
-    <color name="signal_on_accent">#FF08080A</color>
+    <color name="signal_on_accent">#000000</color>
     <!-- Notification accent: the accent text colour of each theme. -->
     <color name="notification_accent">#FF6A3BDB</color>
 </resources>

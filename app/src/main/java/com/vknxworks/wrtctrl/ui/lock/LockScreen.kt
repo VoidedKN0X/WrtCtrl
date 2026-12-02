@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import com.vknxworks.wrtctrl.ui.components.CtrlSectionLabel
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
 import com.vknxworks.wrtctrl.ui.theme.CtrlType
-import com.vknxworks.wrtctrl.ui.theme.SpaceGrotesk
+import com.vknxworks.wrtctrl.ui.theme.InstrumentSans
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import com.vknxworks.wrtctrl.ui.components.PillButton
@@ -551,7 +551,7 @@ private fun PinSetupScreen(
     )
 }
 
-private val LockedTitle = TextStyle(fontFamily = SpaceGrotesk, fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em)
+private val LockedTitle = TextStyle(fontFamily = InstrumentSans, fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em)
 private val KeyShape = RoundedCornerShape(22.dp)
 
 @Composable
