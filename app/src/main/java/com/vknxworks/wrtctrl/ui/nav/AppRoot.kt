@@ -1,4 +1,5 @@
 package com.vknxworks.wrtctrl.ui.nav
+import com.vknxworks.wrtctrl.ui.theme.islandSource
 
 import com.vknxworks.wrtctrl.ui.theme.pulseBackground
 import com.vknxworks.wrtctrl.ui.theme.PulseStatusBar
@@ -226,7 +227,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = OverviewRoute) {
+    NavHost(navController, startDestination = OverviewRoute, modifier = Modifier.islandSource()) {
         composable<OverviewRoute> { OverviewScreen() }
         composable<ClientsRoute> { ClientsScreen() }
         composable<NetworkRoute> { NetworkScreen() }

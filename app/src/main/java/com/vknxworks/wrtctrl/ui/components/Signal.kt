@@ -1,4 +1,8 @@
 package com.vknxworks.wrtctrl.ui.components
+import com.vknxworks.wrtctrl.ui.theme.islandToggle
+import com.vknxworks.wrtctrl.ui.theme.islandTrack
+import com.vknxworks.wrtctrl.ui.theme.islandInset
+import com.vknxworks.wrtctrl.ui.theme.glass
 
 import com.vknxworks.wrtctrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
@@ -111,12 +115,12 @@ fun CtrlCard(
 ) {
     Surface(
         shape = shape,
-        color = color,
+        color = if (color == CtrlColors.Surface) Color.Transparent else color,
         contentColor = CtrlColors.Text,
         border = null,
-        modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier),
+        modifier = modifier.then(if (color == CtrlColors.Surface || color == Color.Transparent) Modifier.glass() else Modifier).fillMaxWidth().then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier),
     ) {
-        Column(Modifier.padding(contentPadding), content = content)
+        Column(Modifier.padding(contentPadding).islandInset(contentPadding), content = content)
     }
 }
 
@@ -247,14 +251,14 @@ fun CtrlSwitch(
     enabled: Boolean = true,
 ) {
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchTrackOff, label = "switch-track")
-    val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.Stopped, label = "switch-knob")
-    val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "switch-x")
+    val knob by animateColorAsState(if (checked) Color.White else CtrlColors.Stopped, label = "switch-knob")
+    val x by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "switch-x")
     val shape = RoundedCornerShape(percent = 50)
     Box(
         modifier
             .size(width = 52.dp, height = 32.dp)
             .clip(shape)
-            .background(if (enabled) track else track.copy(alpha = 0.38f))
+            .islandTrack(checked, track, if (enabled) 1f else 0.38f)
             .then(
                 if (onCheckedChange != null) {
                     Modifier.toggleable(
@@ -263,7 +267,7 @@ fun CtrlSwitch(
                         role = Role.Switch,
                         interactionSource = remember { MutableInteractionSource() },
                         indication = ripple(bounded = true),
-                        onValueChange = onCheckedChange,
+                        onValueChange = islandToggle(onCheckedChange),
                     )
                 } else {
                     Modifier

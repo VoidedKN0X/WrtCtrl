@@ -1,4 +1,5 @@
 package com.vknxworks.wrtctrl.ui.nav
+import com.vknxworks.wrtctrl.ui.theme.islandBar
 
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -65,7 +66,7 @@ fun CtrlBottomBar(
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .height(60.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(PulseColors.Bar)
+                .islandBar()
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
@@ -78,7 +79,7 @@ fun CtrlBottomBar(
                         .height(48.dp)
                         .widthIn(min = 48.dp)
                         .clip(ItemShape)
-                        .background(if (selected) PulseColors.Strong else CtrlColors.Surface.copy(alpha = 0f))
+                        .background(if (selected) PulseColors.TabFill else CtrlColors.Surface.copy(alpha = 0f))
                         .selectable(
                             selected = selected,
                             onClick = {
@@ -96,12 +97,12 @@ fun CtrlBottomBar(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (selected) {
-                        Icon(item.icon, contentDescription = null, tint = PulseColors.OnStrong, modifier = Modifier.size(20.dp))
+                        Icon(item.icon, contentDescription = null, tint = PulseColors.TabInk, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             item.label,
                             style = MaterialTheme.typography.labelLarge,
-                            color = PulseColors.OnStrong,
+                            color = PulseColors.TabInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

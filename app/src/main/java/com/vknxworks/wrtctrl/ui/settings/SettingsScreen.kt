@@ -80,6 +80,12 @@ fun SettingsScreen() {
                     checked = PulseAccent.enabled,
                     onChange = { PulseAccent.set(it) },
                 )
+                GroupSwitch(
+                    androidx.compose.ui.res.stringResource(R.string.island_reduce_transparency),
+                    androidx.compose.ui.res.stringResource(R.string.island_reduce_transparency_subtitle),
+                    checked = PulseAccent.reduceTransparency,
+                    onChange = { PulseAccent.changeReduceTransparency(it) },
+                )
             }
             Group(stringResource(R.string.group_privacy), footer = stringResource(R.string.lock_footer) + "\n\n" + stringResource(R.string.hide_content_footer)) {
                 GroupSwitch(
