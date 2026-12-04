@@ -4,6 +4,16 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.14.0 (2026-12-04)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+- **A hidden easter egg.** A Wi-Fi network called "FBI van" (or any name with both "FBI" and "van") gets a 🚐 behind its name.
+
+### Changed
+- **System fonts only.** The app no longer bundles its own fonts: numbers, IDs and other fixed-width text now use your phone's built-in monospace font, and everything else uses the system font as before. The app is a little smaller too.
+
 ## v1.13.0 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

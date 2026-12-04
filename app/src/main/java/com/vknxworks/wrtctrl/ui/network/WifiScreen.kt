@@ -125,8 +125,10 @@ fun WifiScreen() {
                         icon = Icons.Outlined.Wifi,
                     ) { on -> if (canEdit) toggle(context.getString(if (on) R.string.change_radio_on else R.string.change_radio_off, r.name), r.name, on) }
                     r.ifaces.forEach { iface ->
+                        // Easter egg: a network called "FBI van" (or "FBI Surveillance Van") gets a van.
+                        val fbi = iface.ssid.lowercase().let { it.contains("fbi") && it.contains("van") }
                         GroupSwitch(
-                            iface.ssid.ifBlank { iface.section },
+                            iface.ssid.ifBlank { iface.section } + if (fbi) " 🚐" else "",
                             listOfNotNull(
                                 encryptionLabel(iface.encryption),
                                 iface.network.joinToString(", ").ifBlank { null },
