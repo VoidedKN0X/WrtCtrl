@@ -1,4 +1,5 @@
 package com.vknxworks.wrtctrl.ui.network
+import com.vknxworks.wrtctrl.ui.components.NoAutofill
 
 import com.vknxworks.wrtctrl.ui.components.ShieldScreen
 import androidx.compose.foundation.layout.Arrangement
@@ -201,6 +202,7 @@ private fun WifiEditDialog(iface: WifiIface, currentKey: String, onDismiss: () -
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (!open) {
+                    NoAutofill() // A Wi-Fi key isn't a login to save in a password manager.
                     CtrlTextField(
                         value = key,
                         onValueChange = { key = it },
