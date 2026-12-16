@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.overview
 
+import androidx.compose.ui.unit.sp
 import com.vknxworks.wrtctrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -250,9 +251,9 @@ private fun StatCard(label: String, value: String, detail: String?, fraction: Do
     CtrlCard(modifier, contentPadding = PaddingValues(14.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CtrlSectionLabel(label)
-            Text(value, style = CtrlType.Readout, color = color, maxLines = 1)
+            Text(value, style = CtrlType.Readout, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.Readout.fontSize * 0.6f, maxFontSize = CtrlType.Readout.fontSize, stepSize = 1.sp))
             UsageBar(fraction, color)
-            if (detail != null) Text(detail, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 2)
+            if (detail != null) Text(detail, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
