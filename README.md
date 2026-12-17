@@ -8,6 +8,15 @@ WrtCtrl is an Android app for [OpenWrt](https://openwrt.org): a fast, touch-firs
 
 Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-overview.png" width="200" alt="Overview">
+<img src=".github/assets/screenshots/2-clients.png" width="200" alt="Clients">
+<img src=".github/assets/screenshots/3-client.png" width="200" alt="Client">
+<img src=".github/assets/screenshots/4-network.png" width="200" alt="Network">
+</p>
+
 ## Features
 
 - **Overview**: model, OpenWrt version, kernel, uptime, load, CPU, memory, temperature and storage; WAN status, public IP (read from the router itself), gateway, DNS and IPv6; a live WAN throughput graph; Wi-Fi radios; and an attention list for WAN down, a radio off, low memory, storage almost full, package updates and unapplied changes
