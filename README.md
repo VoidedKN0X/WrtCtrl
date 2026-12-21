@@ -431,6 +431,10 @@ What WrtCtrl keeps on the phone about your network is encrypted where that doesn
 - **What it's for:** files copied off the phone can't be read without the phone's Keystore. The key needs no fingerprint or PIN (background checks have to work while everything is locked), so this doesn't replace the app lock or your phone's screen lock.
 - **If the key is ever lost,** WrtCtrl doesn't delete what it can't open: it tells you on the Clients tab, with **Try again** and **Start empty**. An older version of WrtCtrl can't read the encrypted files, so don't install an older version over a newer one if you rely on your nicknames and notes.
 
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/WrtCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
 ## How WrtCtrl is made
 
 WrtCtrl is a one-person project by VoidedKN0X (VKNXWorks). Much of the code is written with the help of AI (Claude, by Anthropic). I decide what the app does, review the changes and use the app myself. Every change is listed in the [changelog](CHANGELOG.md), and you can read every line of code here.
