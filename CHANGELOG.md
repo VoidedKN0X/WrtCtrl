@@ -4,6 +4,15 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.15.1 (2026-12-22)
+
+Checked on a phone before this release was published: the Overview next to the previous version with a made-up router (processor time over 20 seconds with values changing every 2 seconds: 7.8 s before, 4.2 s now, in a release-like build), and how it looks in four languages, light and dark, with large text and in landscape.
+
+### Changed
+- **The blur behind the tab bar costs far less.** The bar now draws its own copy of what is behind it, only when that changes, instead of through a library that worked on every frame. It looks the same.
+- **The glow around the ring on the Overview** is drawn without a blur, for the same look with less work for the phone.
+- **The ring moves in small steps and for a quarter of a second** after each reading, instead of turning nearly all the time, and stays round in landscape.
+
 ## v1.15.0 (2026-12-22)
 
 Checked on a phone against a stand-in OpenWrt router before this release was published: every tab and the new pages in dark and light, large text, landscape and four languages, and the update from 1.14.2 with a saved router. The QR codes were compared with a reference encoder on a computer. History graphs were checked with generated collectd data, not yet on a real router.
