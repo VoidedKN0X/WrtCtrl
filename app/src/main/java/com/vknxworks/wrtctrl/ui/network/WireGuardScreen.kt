@@ -36,7 +36,7 @@ import com.vknxworks.wrtctrl.data.api.wireguardPeers
 import com.vknxworks.wrtctrl.ui.components.EmptyState
 import com.vknxworks.wrtctrl.ui.components.GroupSwitch
 import com.vknxworks.wrtctrl.ui.components.formatBytes
-import com.vknxworks.wrtctrl.ui.components.relativeTime
+import com.vknxworks.wrtctrl.ui.components.relativeTimeInline
 import kotlinx.coroutines.launch
 
 private data class WgData(val ifaces: List<String>, val running: Map<String, WgInstance>, val peers: Map<String, List<WgPeerConfig>>)
@@ -89,7 +89,7 @@ fun WireGuardScreen() {
                                 p.disabled -> add(stringResource(R.string.wg_peer_off))
                                 st == null -> add(stringResource(R.string.wg_peer_no_state))
                                 st.latestHandshake <= 0 -> add(stringResource(R.string.wg_never_connected))
-                                else -> add(stringResource(R.string.wg_handshake, relativeTime(st.latestHandshake * 1000)))
+                                else -> add(stringResource(R.string.wg_handshake, relativeTimeInline(st.latestHandshake * 1000)))
                             }
                             if (st != null && !p.disabled) {
                                 if (st.endpoint.isNotBlank()) add(st.endpoint)

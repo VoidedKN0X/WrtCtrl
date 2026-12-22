@@ -278,7 +278,7 @@ fun isDnsName(s: String): Boolean =
 
 /**
  * A dnsmasq DHCP option as uci's `dhcp_option` holds it: an option number or `option:name`, then
- * its values, each after a comma ("6,192.168.1.2,192.168.1.3"), optionally behind `tag:name,`.
+ * its values, each after a comma ("6,192.168.0.2,192.168.0.3"), optionally behind `tag:name,`.
  */
 fun isDhcpOption(s: String): Boolean =
     Regex("^(tag:[A-Za-z0-9_-]+,)?(\\d{1,3}|option6?:[A-Za-z0-9-]+)(,[^,\\s][^,]*)+$").matches(s)

@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.wrtctrl.ui.nav.OverviewRoute
+import com.vknxworks.wrtctrl.ui.nav.ScrollToTopOnReselect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -124,7 +127,9 @@ fun OverviewScreen() {
             modifier = Modifier.weight(1f),
         ) {
             val snap = data.value
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+            val list = rememberLazyListState()
+            ScrollToTopOnReselect(OverviewRoute, list)
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
                 item("header") {
                     Header(
                         name = access.board?.hostname?.ifBlank { null } ?: router?.name.orEmpty(),

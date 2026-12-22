@@ -1,4 +1,20 @@
 package com.vknxworks.wrtctrl.ui.network
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import com.vknxworks.wrtctrl.data.qr.WifiQr
 import com.vknxworks.wrtctrl.ui.components.NoAutofill
 
 import com.vknxworks.wrtctrl.ui.components.ShieldScreen
@@ -89,6 +105,7 @@ fun WifiScreen() {
     val access by c.sessions.access.collectAsStateWithLifecycle()
     val canEdit = router?.readOnly == false && access.acl.canApply && access.acl.canWriteUci("wireless")
     var editing by remember { mutableStateOf<WifiIface?>(null) }
+    var qrFor by remember { mutableStateOf<WifiIface?>(null) }
 
     val data = rememberRouterData { client ->
         WifiData(client.wireless(), runCatching { client.uciGet("wireless", "wifi-iface") }.getOrDefault(emptyList()))
@@ -138,6 +155,11 @@ fun WifiScreen() {
                             ).joinToString(" · "),
                             checked = !iface.disabled,
                         ) { on -> if (canEdit) toggle(context.getString(if (on) R.string.change_ssid_on else R.string.change_ssid_off, iface.ssid), iface.section, on) }
+                        // A code visitors scan to join: for access points whose password WrtCtrl may read.
+                        val section = data.value?.sections?.firstOrNull { it.name == iface.section }
+                        if ((iface.mode.isBlank() || iface.mode == "ap") && WifiQr.text(iface.ssid, section?.opt("key").orEmpty(), iface.encryption) != null) {
+                            GroupRow(stringResource(R.string.wifi_qr, iface.ssid), icon = Icons.Outlined.QrCode2, showChevron = true, onClick = { qrFor = iface })
+                        }
                         if (canEdit) {
                             GroupRow(stringResource(R.string.wifi_edit, iface.ssid.ifBlank { iface.section }), icon = Icons.Outlined.Edit, showChevron = true, onClick = { editing = iface })
                         }
@@ -150,6 +172,10 @@ fun WifiScreen() {
         }
     }
 
+    qrFor?.let { iface ->
+        val section = data.value?.sections?.firstOrNull { it.name == iface.section }
+        WifiQrDialog(iface, section?.opt("key").orEmpty(), section?.flag("hidden") == true) { qrFor = null }
+    }
     editing?.let { iface ->
         val section = data.value?.sections?.firstOrNull { it.name == iface.section }
         WifiEditDialog(iface, section?.opt("key").orEmpty(), onDismiss = { editing = null }) { ssid, key ->
@@ -228,5 +254,49 @@ private fun WifiEditDialog(iface: WifiIface, currentKey: String, onDismiss: () -
             }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** The network as a QR code a visitor's phone can scan to join, without anyone typing the password. */
+@Composable
+private fun WifiQrDialog(iface: WifiIface, key: String, hidden: Boolean, onDismiss: () -> Unit) {
+    // The code holds the password: keep it out of screenshots and Recents.
+    SecureScreen()
+    val qr = remember(iface.ssid, key, iface.encryption, hidden) { WifiQr.code(iface.ssid, key, iface.encryption, hidden) }
+    val open = WifiQr.securityOf(iface.encryption) == WifiQr.Security.OPEN
+    val description = stringResource(R.string.wifi_qr_description, iface.ssid)
+    CtrlDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
+        title = { Text(stringResource(R.string.wifi_qr_title)) },
+        text = {
+            ShieldScreen(sensitive = false)
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (qr != null) {
+                    // Black on white in both themes: that is what cameras read best.
+                    Box(
+                        Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Color.White)
+                            .semantics { contentDescription = description },
+                    ) {
+                        Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(2.dp)) {
+                            val quiet = 4
+                            val cell = size.minDimension / (qr.size + quiet * 2)
+                            for (y in 0 until qr.size) for (x in 0 until qr.size) {
+                                // A hair larger than the cell, so no seams show between neighbouring modules.
+                                if (qr.dark(x, y)) drawRect(Color.Black, Offset((x + quiet) * cell, (y + quiet) * cell), Size(cell + 0.5f, cell + 0.5f))
+                            }
+                        }
+                    }
+                }
+                Text(iface.ssid, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                Text(
+                    stringResource(if (open) R.string.wifi_qr_body_open else R.string.wifi_qr_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CtrlColors.Muted,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        },
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.close)) } },
     )
 }

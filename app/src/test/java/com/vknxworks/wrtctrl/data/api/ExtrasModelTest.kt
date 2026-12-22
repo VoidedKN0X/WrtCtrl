@@ -132,7 +132,7 @@ class ExtrasModelTest {
     @Test
     fun diagnosticHostsCannotBeOptions() {
         assertTrue(isDiagHost("openwrt.org"))
-        assertTrue(isDiagHost("192.168.1.1"))
+        assertTrue(isDiagHost("192.168.0.1"))
         assertTrue(isDiagHost("2606:4700:4700::1111"))
         assertFalse(isDiagHost("-f"))
         assertFalse(isDiagHost("openwrt.org; reboot"))
@@ -147,7 +147,7 @@ class ExtrasModelTest {
         assertTrue(isIpv6("fd00::1"))
         assertTrue(isIpv6("::1"))
         assertTrue(isIpv6("2001:db8:0:0:0:0:0:1"))
-        assertFalse(isIpv6("192.168.1.1"))
+        assertFalse(isIpv6("192.168.0.1"))
         assertFalse(isIpv6("fd00:::1"))
         assertFalse(isIpv6("fd00::1::2"))
         assertFalse(isIpv6("2001:db8:0:0:0:0:1"))
@@ -160,16 +160,16 @@ class ExtrasModelTest {
         assertFalse(isDnsName("nas..lan"))
         assertFalse(isDnsName("my nas"))
 
-        assertTrue(isDhcpOption("6,192.168.1.2"))
-        assertTrue(isDhcpOption("6,192.168.1.2,192.168.1.3"))
-        assertTrue(isDhcpOption("option:router,192.168.1.1"))
+        assertTrue(isDhcpOption("6,192.168.0.2"))
+        assertTrue(isDhcpOption("6,192.168.0.2,192.168.0.3"))
+        assertTrue(isDhcpOption("option:router,192.168.0.1"))
         assertTrue(isDhcpOption("tag:guest,6,1.1.1.1"))
         assertFalse(isDhcpOption("6"))
         assertFalse(isDhcpOption("6,"))
         assertFalse(isDhcpOption("dns,1.1.1.1"))
         assertFalse(isDhcpOption("6, 1.1.1.1"))
-        assertEquals(6, dhcpOptionCode("6,192.168.1.2"))
+        assertEquals(6, dhcpOptionCode("6,192.168.0.2"))
         assertEquals(3, dhcpOptionCode("tag:guest,3,10.0.0.1"))
-        assertNull(dhcpOptionCode("option:router,192.168.1.1"))
+        assertNull(dhcpOptionCode("option:router,192.168.0.1"))
     }
 }

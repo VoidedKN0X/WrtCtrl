@@ -60,7 +60,7 @@ import com.vknxworks.wrtctrl.ui.components.GroupSwitch
 import com.vknxworks.wrtctrl.ui.components.ScreenTopBar
 import com.vknxworks.wrtctrl.ui.components.SecureScreen
 import com.vknxworks.wrtctrl.ui.components.copySensitive
-import com.vknxworks.wrtctrl.ui.components.relativeTime
+import com.vknxworks.wrtctrl.ui.components.relativeTimeInline
 import com.vknxworks.wrtctrl.ui.components.rememberNotificationAccess
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
 import com.vknxworks.wrtctrl.ui.theme.Gutter
@@ -146,8 +146,8 @@ fun NotificationsScreen() {
                         r.name,
                         when {
                             st == null || st.lastCheckAt == 0L -> stringResource(R.string.last_check_never)
-                            st.lastResult == "ok" -> stringResource(R.string.last_check, relativeTime(st.lastCheckAt))
-                            else -> stringResource(R.string.last_check_failed, relativeTime(st.lastCheckAt))
+                            st.lastResult == "ok" -> stringResource(R.string.last_check, relativeTimeInline(st.lastCheckAt))
+                            else -> stringResource(R.string.last_check_failed, relativeTimeInline(st.lastCheckAt))
                         },
                     )
                 }

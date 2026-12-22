@@ -83,9 +83,9 @@ class BandwidthTest {
     private fun conntrack(tvBytes: Long, newConn: Boolean): JsonObject = UbusJson.parseToJsonElement(
         """
         {"result":[
-          {"layer3":"ipv4","layer4":"tcp","src":"192.168.1.20","sport":51000,"dst":"203.0.113.5","dport":443,"bytes":$tvBytes,"packets":10,"timeout":7400},
-          {"layer3":"ipv4","layer4":"udp","src":"192.168.1.30","sport":5353,"dst":"192.168.1.20","dport":5353,"bytes":4000,"packets":4,"timeout":30},
-          {"layer3":"ipv4","layer4":"tcp","src":"192.168.1.99","sport":40000,"dst":"198.51.100.1","dport":443,"bytes":999999,"packets":4,"timeout":30}
+          {"layer3":"ipv4","layer4":"tcp","src":"192.168.0.20","sport":51000,"dst":"203.0.113.5","dport":443,"bytes":$tvBytes,"packets":10,"timeout":7400},
+          {"layer3":"ipv4","layer4":"udp","src":"192.168.0.30","sport":5353,"dst":"192.168.0.20","dport":5353,"bytes":4000,"packets":4,"timeout":30},
+          {"layer3":"ipv4","layer4":"tcp","src":"192.168.0.99","sport":40000,"dst":"198.51.100.1","dport":443,"bytes":999999,"packets":4,"timeout":30}
           ${if (newConn) """,{"layer3":"ipv6","layer4":"tcp","src":"FD00::20","sport":52000,"dst":"2001:db8::1","dport":443,"bytes":3000,"packets":3,"timeout":60}""" else ""}
         ]}
         """.trimIndent(),
@@ -96,13 +96,13 @@ class BandwidthTest {
         val before = Bandwidth.parseConntrack(conntrack(1_000_000, newConn = false))
         val after = Bandwidth.parseConntrack(conntrack(1_300_000, newConn = true))
         // TV: +300 kB on its TCP connection, 0 on the mDNS one (no change), 3 kB on a new IPv6 connection.
-        val rate = Bandwidth.rate(before, after, listOf("192.168.1.20", "fd00::20"), 3.0)
+        val rate = Bandwidth.rate(before, after, listOf("192.168.0.20", "fd00::20"), 3.0)
         assertEquals(101_000.0, rate, 0.001)
         // Another device isn't counted for it.
-        assertEquals(0.0, Bandwidth.rate(before, after, listOf("192.168.1.55"), 3.0), 0.0)
+        assertEquals(0.0, Bandwidth.rate(before, after, listOf("192.168.0.55"), 3.0), 0.0)
         // A connection whose counter went down (reused) counts from zero.
         val reset = Bandwidth.parseConntrack(conntrack(500, newConn = false))
-        assertEquals(500.0, Bandwidth.rate(after, reset, listOf("192.168.1.20"), 1.0), 0.0)
+        assertEquals(500.0, Bandwidth.rate(after, reset, listOf("192.168.0.20"), 1.0), 0.0)
         assertTrue(Bandwidth.countsBytes(after))
         assertFalse(Bandwidth.countsBytes(Bandwidth.parseConntrack(conntrack(0, false)).map { it.copy(bytes = 0) }))
     }

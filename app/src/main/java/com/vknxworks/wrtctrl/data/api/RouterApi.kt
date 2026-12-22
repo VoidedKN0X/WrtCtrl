@@ -467,7 +467,8 @@ suspend fun UbusClient.installPackage(name: String): PackageResult = pkgCall("in
 enum class OptionalPackage(val pkg: String, val binary: String) {
     NLBWMON("nlbwmon", "/usr/sbin/nlbw"),
     ETHERWAKE("etherwake", "/usr/bin/etherwake"),
-    COLLECTD("collectd", "/usr/sbin/collectd"),
+    // luci-app-statistics brings collectd, its usual plugins and rrdtool, which reads the history back.
+    COLLECTD("luci-app-statistics", "/usr/sbin/collectd"),
 }
 
 suspend fun UbusClient.installedOptional(): Set<OptionalPackage> =

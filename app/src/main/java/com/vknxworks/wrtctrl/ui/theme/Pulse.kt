@@ -190,7 +190,11 @@ fun CtrlHeroRing(
     stroke: Dp = 18.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sweep by animateFloatAsState(fraction.coerceIn(0f, 1f) * 360f, animationSpec = tween(900), label = "ring")
+    // The ring moves in whole steps of 3° and takes 0.4 s over it. A live value (the WAN rate, read every 2 s) used to
+    // keep it turning for 0.9 s after every reading, each frame with a fresh blur: most of the time the page was
+    // open, the phone was drawing. Now a reading that barely differs draws nothing, and a real change is quick.
+    val target = (fraction.coerceIn(0f, 1f) * 120f).let { kotlin.math.round(it) } * 3f
+    val sweep by animateFloatAsState(target, animationSpec = tween(400), label = "ring")
     val dark = LocalCtrlColors.current.isDark
     val track = if (dark) Color(0xFF16171B) else Color(0xFFE6E8EC)
     val accent = PulseColors.Glow
@@ -211,7 +215,14 @@ fun CtrlHeroRing(
             drawArc(track, 0f, 360f, false, Offset(inset, inset), Size(this.size.width - inset * 2, this.size.height - inset * 2), style = Stroke(w))
             if (sweep > 0f) arc(brush)
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = stroke * 2), content = content)
+        // The ring has one size, so the text in it can't grow without end: past 1.15x the number (already the
+        // largest text on the page) was pushed out by its own unit and showed as "…".
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.15f)),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = stroke * 2), content = content)
+        }
     }
 }
 

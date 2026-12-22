@@ -13,7 +13,7 @@ data class Router(
     val id: String,
     /** What the user calls it; defaults to the router's hostname. */
     val name: String,
-    /** Base address without a path, e.g. http://192.168.1.1. The ubus API is at <url>/ubus. */
+    /** Base address without a path, e.g. http://192.168.0.1. The ubus API is at <url>/ubus. */
     val url: String,
     /** The rpcd login (a dedicated least-privilege user, or root). */
     val username: String = "",

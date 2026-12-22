@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -121,6 +122,8 @@ private fun MainScaffold() {
     val tabs = topDestinations.map { TabItem(stringResource(it.label), it.icon, it.selectedIcon) }
 
     fun selectTab(i: Int) {
+        // The tab you're already on: back to the top of its page.
+        if (i == selectedIndex) { TabReselect.fire(topDestinations[i].route); return }
         navController.navigate(topDestinations[i].route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -143,6 +146,9 @@ private fun MainScaffold() {
         }
     }
 
+    // One navigation host for both layouts: turning the phone (bar <-> side rail) keeps every page as it was.
+    val host = remember(navController) { movableContentOf { AppNavHost(navController) } }
+
     CompositionLocalProvider(LocalNavigator provides navigator) {
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
             if (maxWidth >= 600.dp) {
@@ -159,7 +165,7 @@ private fun MainScaffold() {
                                 selected = selected,
                                 onClick = { selectTab(i) },
                                 icon = { Icon(tab.icon, contentDescription = tab.label) },
-                                label = { Text(tab.label) },
+                                label = { Text(tab.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 colors = NavigationRailItemDefaults.colors(
                                     selectedIconColor = CtrlColors.OnAccent,
                                     selectedTextColor = CtrlColors.Text,
@@ -171,11 +177,11 @@ private fun MainScaffold() {
                         }
                         Spacer(Modifier.weight(1f))
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { AppNavHost(navController) }
+                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { host() }
                 }
             } else {
                 PhoneLayout(
-                    navController = navController,
+                    host = host,
                     tabs = tabs,
                     showTabs = selectedIndex >= 0,
                     selectedIndex = selectedIndex,
@@ -193,7 +199,7 @@ private fun MainScaffold() {
  */
 @Composable
 private fun PhoneLayout(
-    navController: NavHostController,
+    host: @Composable () -> Unit,
     tabs: List<TabItem>,
     showTabs: Boolean,
     selectedIndex: Int,
@@ -207,7 +213,7 @@ private fun PhoneLayout(
     ) {
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize()) {
-                AppNavHost(navController)
+                host()
             }
             Box(
                 Modifier
@@ -258,6 +264,7 @@ private fun AppNavHost(navController: NavHostController) {
         composable<ServicesRoute> { ServicesScreen() }
         composable<PackagesRoute> { PackagesScreen() }
         composable<LogsRoute> { LogsScreen() }
+        composable<HistoryRoute> { com.vknxworks.wrtctrl.ui.system.HistoryScreen() }
         composable<AddRouterRoute> {
             val navigator = LocalNavigator.current
             SetupScreen(onDone = { navController.popBackStack(OverviewRoute, false) }, onCancel = navigator::back)

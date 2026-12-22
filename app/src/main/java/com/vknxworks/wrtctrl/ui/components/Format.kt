@@ -50,3 +50,9 @@ fun relativeTime(epochMs: Long): String =
 /** Cores without a pointless ".0": 4, 0.5. */
 fun formatCores(cores: Double): String =
     if (cores == cores.toLong().toDouble()) cores.toLong().toString() else String.format(Locale.getDefault(), "%.1f", cores)
+
+/**
+ * [relativeTime] for the middle of a sentence. Android writes "Vor 13 Minuten" / "Il y a 13 minutes" with a capital,
+ * which reads wrong after "Letzte Prüfung": the first letter goes to lower case there.
+ */
+fun relativeTimeInline(epochMs: Long): String = relativeTime(epochMs).replaceFirstChar { it.lowercase() }

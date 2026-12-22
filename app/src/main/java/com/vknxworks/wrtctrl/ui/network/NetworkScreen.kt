@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.wrtctrl.ui.nav.NetworkRoute
+import com.vknxworks.wrtctrl.ui.nav.ScrollToTopOnReselect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AltRoute
 import androidx.compose.material.icons.outlined.Dns
@@ -100,7 +103,9 @@ fun NetworkScreen() {
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TabTitle(stringResource(R.string.tab_network))
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+        val list = rememberLazyListState()
+        ScrollToTopOnReselect(NetworkRoute, list)
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
             wifi.error?.let { e -> item("err") { ErrorCard(e, router?.host.orEmpty(), onRetry = { wifi.refresh() }) } }
             if (guests.isNotEmpty()) {
                 item("guest") {

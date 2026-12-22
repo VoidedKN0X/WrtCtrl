@@ -17,6 +17,7 @@ fun errorMessage(context: Context, e: Throwable, host: String): String {
         is RouterError.ReadOnly -> context.getString(R.string.error_read_only)
         is RouterError.Cancelled -> context.getString(R.string.error_cancelled)
         is RouterError.CleartextBlocked -> context.getString(R.string.error_cleartext_blocked, e.host)
+        is RouterError.CleartextPublic -> context.getString(R.string.error_cleartext_public, e.host)
         else -> context.getString(R.string.error_generic)
     }
     // The router's own wording helps for ubus errors; network errors' detail is noise.

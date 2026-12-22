@@ -1,5 +1,7 @@
 package com.vknxworks.wrtctrl.ui.system
 
+import androidx.compose.material.icons.outlined.Timeline
+import com.vknxworks.wrtctrl.ui.nav.HistoryRoute
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -9,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.wrtctrl.ui.nav.SystemRoute
+import com.vknxworks.wrtctrl.ui.nav.ScrollToTopOnReselect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Extension
@@ -114,12 +119,17 @@ fun SystemScreen() {
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TabTitle(stringResource(R.string.tab_system))
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+        val list = rememberLazyListState()
+        ScrollToTopOnReselect(SystemRoute, list)
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
             item("main") {
                 Group {
                     GroupRow(stringResource(R.string.sys_services), stringResource(R.string.sys_services_sub), icon = Icons.Outlined.Settings, showChevron = true, onClick = { nav.navigate(ServicesRoute) })
                     GroupRow(stringResource(R.string.sys_packages), stringResource(R.string.sys_packages_sub), icon = Icons.Outlined.Inventory2, showChevron = true, onClick = { nav.navigate(PackagesRoute) })
                     GroupRow(stringResource(R.string.sys_logs), stringResource(R.string.sys_logs_sub), icon = Icons.Outlined.ListAlt, showChevron = true, onClick = { nav.navigate(LogsRoute) })
+                    if (optional.value?.contains(OptionalPackage.COLLECTD) == true) {
+                        GroupRow(stringResource(R.string.sys_history), stringResource(R.string.sys_history_sub), icon = Icons.Outlined.Timeline, showChevron = true, onClick = { nav.navigate(HistoryRoute) })
+                    }
                 }
             }
             item("firmware") {

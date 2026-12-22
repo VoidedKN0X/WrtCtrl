@@ -47,6 +47,9 @@ object CleartextPolicy {
         if (!url.isHttps) {
             val original = chain.call().request().url
             if (original.isHttps || !isAllowed(original) || !isAllowed(url)) throw RouterError.CleartextBlocked(url.host)
+            // An address that is only being set up (not saved before): plain HTTP only when it is on your own
+            // network. Addresses saved earlier keep working as they were.
+            if (origin(url) !in saved && !PrivateHosts.isPrivateHost(url.host)) throw RouterError.CleartextPublic(url.host)
         }
         chain.proceed(chain.request())
     }

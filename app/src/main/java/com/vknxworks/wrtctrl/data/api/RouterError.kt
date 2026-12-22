@@ -28,6 +28,12 @@ sealed class RouterError(val detail: String? = null, cause: Throwable? = null) :
      */
     class CleartextBlocked(val host: String) : RouterError(null)
 
+    /**
+     * A new address on plain HTTP that isn't on the user's own network (home, VPN): refused, so a password or
+     * token never crosses the internet unencrypted. Nothing was sent.
+     */
+    class CleartextPublic(val host: String) : RouterError(null)
+
     /** Wrong username or password, or the session ended and signing in again failed. */
     class Unauthorized(detail: String?) : RouterError(detail)
 

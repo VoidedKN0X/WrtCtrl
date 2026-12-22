@@ -4,6 +4,36 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.15.0 (2026-12-22)
+
+Checked on a phone against a stand-in OpenWrt router before this release was published: every tab and the new pages in dark and light, large text, landscape and four languages, and the update from 1.14.2 with a saved router. The QR codes were compared with a reference encoder on a computer. History graphs were checked with generated collectd data, not yet on a real router.
+
+### Added
+- **QR code for a Wi-Fi network** (Network → Wi-Fi): a visitor points their phone's camera at it and joins, without anyone typing the password. For every access point WrtCtrl may read the password of, also the guest network and open networks; not for WPA-Enterprise. The code is kept out of screenshots and Recents, because it contains the password.
+- **History graphs** (System → History) on routers with `luci-app-statistics`: processor, load, memory, traffic per interface, temperature, open connections and ping, over the past hour, day, week, month or year. Touch a graph to read a value. WrtCtrl reads what collectd recorded on the router with `rrdtool fetch` and draws it itself; a graph is read once when it scrolls into view and nothing is polled. A dedicated login needs three more lines in its permission file: see the README.
+- **Traffic rules can be added, changed and deleted** (Network → Firewall), not only switched on and off: name, allow / refuse / drop, from and to zone, protocol, and optionally addresses and ports. Applied with rollback like every other change; settings of a rule the editor doesn't show (ICMP types, limits) are left as they are. A rule that lets traffic in from the internet says so before you save.
+- **Tapping the tab you're already on** takes its page back to the top (bottom bar and side rail).
+
+### Changed
+- "Optional packages" now installs `luci-app-statistics` (collectd with its usual plugins and rrdtool) instead of `collectd` alone, which recorded nothing readable.
+- A row that only shows information (a firewall zone, an interface) shows all of its lines instead of stopping at three.
+- Example addresses in hints read 192.168.0.x.
+- The keyboard is asked not to learn from what you type in the app.
+- **A new router on plain HTTP** is only accepted when its address is on your own network (home, VPN); an internet address is refused with the reason. Routers you saved earlier keep working as they were.
+
+### Fixed
+- **Overview kept the phone busy.** The ring kept turning for almost a second after every reading (one every 2 seconds), each frame with a fresh glow. It now moves in small steps and quickly: on the test phone the open Overview page used 37 % of one processor core instead of 65 %. Other pages and the app in the background use none, as before.
+- **At the largest text sizes the number in the ring showed as "…".** Text inside the ring now stops growing where the ring ends.
+- German: the memory and storage tiles read "RAM" and "Speicher" instead of being cut off.
+- A history or traffic graph with a gap in its data no longer draws a wedge across the gap.
+- **Turning the phone** (bar ↔ side rail) reset the page you were on: lists jumped to the top and dialogs closed. Pages now stay as they were.
+- Dragging up or down over the traffic graph on Overview scrolls the page instead of being swallowed by the graph.
+- "Last handshake Vor 13 Minuten": times inside a sentence no longer start with a capital in German and French.
+- Side rail labels no longer touch the rail's edge in landscape.
+
+### Security
+- Releases are signed with APK Signature Scheme v2 and v3 (same key), and a release is only made when the unit tests pass, the app's permissions are exactly the documented ones, no library has a known vulnerability and the app doesn't log.
+
 ## v1.14.2 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published, without a server: the setup screen in large text, landscape and Dutch, and coming back after Android closed the app. The other fixes are the same as in the Ctrl apps checked on the phone, and are checked here in code and unit tests.

@@ -3,7 +3,7 @@ package com.vknxworks.wrtctrl.ui.components
 import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -84,7 +84,8 @@ fun LineChart(
     fun label(t: Long): String {
         val d = Date(t * 1000)
         val span = if (n >= 2) times.last() - times.first() else 0
-        return if (span > 86_400) "${dateFormat.format(d)} ${timeFormat.format(d)}" else timeFormat.format(d)
+        // From half a day on, a time alone could be yesterday's: the date goes with it.
+        return if (span > 43_200) "${dateFormat.format(d)} ${timeFormat.format(d)}" else timeFormat.format(d)
     }
 
     Column(modifier) {
@@ -113,11 +114,12 @@ fun LineChart(
                     detectTapGestures(onPress = { o -> touchX = o.x; tryAwaitRelease(); touchX = null })
                 }
                 .pointerInput(n) {
-                    detectDragGestures(
+                    // Sideways only: dragging up or down over a graph scrolls the page it is on.
+                    detectHorizontalDragGestures(
                         onDragStart = { o -> touchX = o.x },
                         onDragEnd = { touchX = null },
                         onDragCancel = { touchX = null },
-                        onDrag = { change, _ -> change.consume(); touchX = change.position.x.coerceIn(0f, size.width.toFloat()) },
+                        onHorizontalDrag = { change, _ -> change.consume(); touchX = change.position.x.coerceIn(0f, size.width.toFloat()) },
                     )
                 },
         ) {
@@ -147,12 +149,16 @@ fun LineChart(
                     }
                     if (series.size == 1) {
                         // A soft area under a single series; with two series the lines stay unfilled.
-                        val area = Path().apply {
-                            addPath(line)
-                            val lastIdx = s.values.indexOfLast { it != null }
-                            val firstIdx = s.values.indexOfFirst { it != null }
-                            if (lastIdx >= 0 && firstIdx >= 0) {
-                                lineTo(xOf(lastIdx), h); lineTo(xOf(firstIdx), h); close()
+                        // Each unbroken stretch gets its own area, so a gap in the data stays a gap in the fill too.
+                        val area = Path()
+                        var start = -1
+                        for (i in 0..s.values.size) {
+                            val v = s.values.getOrNull(i)
+                            if (v != null) {
+                                if (start < 0) { start = i; area.moveTo(xOf(i), yOf(v)) } else area.lineTo(xOf(i), yOf(v))
+                            } else if (start >= 0) {
+                                area.lineTo(xOf(i - 1), h); area.lineTo(xOf(start), h); area.close()
+                                start = -1
                             }
                         }
                         drawPath(area, color.copy(alpha = 0.14f))

@@ -7,7 +7,7 @@ import org.junit.Test
 
 class WithStationTest {
     private fun client(link: Link) = NetClient(
-        mac = "aa:bb:cc:dd:ee:ff", hostname = "phone", ipv4 = listOf("192.168.1.20"), ipv6 = emptyList(),
+        mac = "aa:bb:cc:dd:ee:ff", hostname = "phone", ipv4 = listOf("192.168.0.20"), ipv6 = emptyList(),
         vendor = null, randomisedMac = false, link = link, leaseExpires = null, staticLease = null,
         blockRule = null, nickname = "", note = "", usage = null, dev = "br-lan",
     )

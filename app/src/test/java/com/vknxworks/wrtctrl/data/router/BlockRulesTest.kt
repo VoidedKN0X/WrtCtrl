@@ -224,11 +224,11 @@ class BlockRulesTest {
 
     @Test
     fun recognisesThisPhone() {
-        val phone = setOf("192.168.1.42", "fd00::1234")
-        assertTrue(ThisPhone.matches(listOf("192.168.1.42"), phone))
+        val phone = setOf("192.168.0.42", "fd00::1234")
+        assertTrue(ThisPhone.matches(listOf("192.168.0.42"), phone))
         assertTrue(ThisPhone.matches(listOf("FD00::1234/64"), phone))
         assertTrue(ThisPhone.matches(listOf("fd00::1234%wlan0"), phone))
-        assertFalse(ThisPhone.matches(listOf("192.168.1.43"), phone))
-        assertFalse(ThisPhone.matches(listOf("192.168.1.42"), emptySet()))
+        assertFalse(ThisPhone.matches(listOf("192.168.0.43"), phone))
+        assertFalse(ThisPhone.matches(listOf("192.168.0.42"), emptySet()))
     }
 }

@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.vknxworks.wrtctrl.ui.nav.ClientsRoute
+import com.vknxworks.wrtctrl.ui.nav.ScrollToTopOnReselect
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -74,7 +77,7 @@ enum class ClientFilter(val label: Int) {
     BAND_2G(R.string.filter_2g), BAND_5G(R.string.filter_5g), BAND_6G(R.string.filter_6g),
 }
 
-/** Sorts IPv4 addresses numerically (192.168.1.9 before 192.168.1.10), anything else after. */
+/** Sorts IPv4 addresses numerically (192.168.0.9 before 192.168.0.10), anything else after. */
 private fun ipKey(ip: String): Long =
     ip.split('.').takeIf { it.size == 4 }?.fold(0L) { acc, p -> acc * 256 + (p.toIntOrNull() ?: 0) } ?: Long.MAX_VALUE
 
@@ -164,7 +167,9 @@ fun ClientsScreen() {
             if (data.value != null && shown.isEmpty()) {
                 EmptyState(Icons.Outlined.Devices, stringResource(R.string.clients_empty_title), stringResource(R.string.clients_empty_body))
             } else {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+                val list = rememberLazyListState()
+                ScrollToTopOnReselect(ClientsRoute, list)
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
                     item("count") {
                         Text(
                             stringResource(R.string.clients_online_of, all.count { it.online }, all.size).uppercase(),
