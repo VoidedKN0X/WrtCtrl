@@ -4,6 +4,13 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.15.2 (2026-12-23)
+
+Seen on a Galaxy S9 with the code of this version, in English, with a stand-in for an OpenWrt router: the update from 1.15.1 with the sign-in kept and the PIN still working, also at the second start; the reset with both questions, after which nothing was left; and a reset that was cut off, finished at the next start. Not tried: push (so also not giving up the push address at ntfy), a phone with its own screen lock (you then confirm with that first), and the other languages on the phone.
+
+### Changed
+- **"Forgot PIN?" erases everything WrtCtrl keeps on the phone:** every router with its sign-in, the names and notes you gave to devices, the push address and settings. Until now the push address and settings stayed behind. The page lists what goes and asks twice. The reset is written down first, and one that was cut off is finished at the next start. With push on, the push address is also given up at ntfy.
+
 ## v1.15.1 (2026-12-22)
 
 Checked on a phone before this release was published: the Overview next to the previous version with a made-up router (processor time over 20 seconds with values changing every 2 seconds: 7.8 s before, 4.2 s now, in a release-like build), and how it looks in four languages, light and dark, with large text and in landscape.
