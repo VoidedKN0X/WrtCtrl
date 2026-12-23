@@ -16,8 +16,8 @@ Seen on a Galaxy S9 with the code of this version, in English, with a stand-in f
 Checked on a phone before this release was published: the Overview next to the previous version with a made-up router (processor time over 20 seconds with values changing every 2 seconds: 7.8 s before, 4.2 s now, in a release-like build), and how it looks in four languages, light and dark, with large text and in landscape.
 
 ### Changed
-- **The blur behind the tab bar costs far less.** The bar now draws its own copy of what is behind it, only when that changes, instead of through a library that worked on every frame. It looks the same.
-- **The glow around the ring on the Overview** is drawn without a blur, for the same look with less work for the phone.
+- **The blur behind the tab bar** is the app's own code now, drawn only when what's behind it changes, instead of a library's. It looks the same.
+- **The glow around the ring on the Overview** is drawn without a blur now. It looks the same. The time saved above comes from the ring; the tab bar's change alone made no difference in the measurement.
 - **The ring moves in small steps and for a quarter of a second** after each reading, instead of turning nearly all the time, and stays round in landscape.
 
 ## v1.15.0 (2026-12-22)
