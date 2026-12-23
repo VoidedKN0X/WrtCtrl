@@ -15,6 +15,7 @@ class WrtCtrlApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.finishReset()
         Notifier.createChannels(this)
         val c = container
         c.appScope.launch {

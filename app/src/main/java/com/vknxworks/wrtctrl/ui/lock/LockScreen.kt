@@ -234,6 +234,8 @@ private fun PinLockScreen(activity: FragmentActivity) {
     var checking by remember { mutableStateOf(false) }
     var lockout by remember { mutableLongStateOf(vault.lockoutRemaining()) }
     var forgetting by remember { mutableStateOf(false) }
+    // The second question: for good?
+    var sure by remember { mutableStateOf(false) }
     val bioAvailable = remember(AppLock.lockCount, AppLock.returns) {
         vault.biometricEnabled && AppLock.biometricAvailable(activity) && !vault.pinRequired()
     }
@@ -315,24 +317,28 @@ private fun PinLockScreen(activity: FragmentActivity) {
         // The fingerprint key sits on the keypad (bottom left), outlined in the accent.
         onFingerprint = if (bioAvailable) ::askFingerprint else null,
         bottom = {
-            TextButton(onClick = { forgetting = true }) { Text(stringResource(R.string.pin_forgot)) }
+            TextButton(onClick = { sure = false; forgetting = true }) { Text(stringResource(R.string.pin_forgot)) }
         },
     )
     if (forgetting) {
         ConfirmDialog(
-            title = stringResource(R.string.pin_forgot_title),
-            body = stringResource(R.string.pin_forgot_body),
-            confirmLabel = stringResource(R.string.pin_forgot_confirm),
+            title = stringResource(if (sure) R.string.lock_erase_sure_title else R.string.pin_forgot_title),
+            body = stringResource(if (sure) R.string.lock_erase_sure_body else R.string.pin_forgot_body),
+            confirmLabel = stringResource(if (sure) R.string.pin_forgot_confirm else R.string.lock_erase_continue),
             onDismiss = { forgetting = false },
             onConfirm = {
+                if (!sure) {
+                    sure = true
+                    return@ConfirmDialog
+                }
                 forgetting = false
                 if (!AppLock.screenLockSet(activity)) {
-                    // No screen lock on the phone to confirm with: reset as before.
-                    scope.launch { c.forgetEverything() }
+                    // No screen lock on the phone to confirm with: nothing is left to protect after this.
+                    c.resetLock()
                 } else if (!activity.isFinishing && !activity.isDestroyed) {
                     // Only the phone's owner may reset it: confirm with the phone's own screen lock first.
                     AppLock.screenLockAuthenticate(activity, onCancel = {}) { error ->
-                        if (error == null) scope.launch { c.forgetEverything() } else message = error
+                        if (error == null) c.resetLock() else message = error
                     }
                 }
             },

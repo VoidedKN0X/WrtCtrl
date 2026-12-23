@@ -104,7 +104,7 @@ fun ConfirmDialog(
             null
         },
         title = { Text(title) },
-        text = { Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        text = { Text(body, Modifier.verticalScroll(rememberScrollState()), color = MaterialTheme.colorScheme.onSurfaceVariant) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(confirmLabel, color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
