@@ -37,6 +37,12 @@ sealed class RouterError(val detail: String? = null, cause: Throwable? = null) :
     /** Wrong username or password, or the session ended and signing in again failed. */
     class Unauthorized(detail: String?) : RouterError(detail)
 
+    /**
+     * The saved login can't be opened on this phone (any more); nothing was sent. [busy]: the phone's secure storage
+     * didn't answer, so trying again can help.
+     */
+    class LoginLost(val busy: Boolean) : RouterError(null)
+
     /** Signed in, but this login's rpcd ACL doesn't allow the object or method. */
     class Forbidden(detail: String?) : RouterError(detail)
 

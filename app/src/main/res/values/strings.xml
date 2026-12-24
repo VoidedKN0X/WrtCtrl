@@ -886,4 +886,24 @@
     <string name="history_no_rrdtool_title">rrdtool isn’t installed</string>
     <string name="history_no_rrdtool_body">WrtCtrl reads the history with rrdtool, which comes with luci-app-statistics. Install that package on the router, then look here again.</string>
     <string name="history_footer">Averages the router recorded itself (collectd). Touch a graph to read a value. Nothing is loaded again until you ask.</string>
+    <string name="lock_no_answer">The phone\'s secure storage didn\'t answer, so your PIN couldn\'t be checked. This doesn\'t count as a wrong try. Try again in a moment. If this keeps happening, restart the phone.</string>
+    <string name="lock_key_lost_fingerprint">Unlock with your fingerprint, then choose a PIN again. It can be the same one.</string>
+    <string name="lock_reset_keep">Reset the lock, keep settings</string>
+    <string name="lock_reset_keep_confirm">Reset the lock</string>
+    <string name="lock_key_still_lost">The key still can\'t be used.</string>
+    <string name="lock_try_again">Try again</string>
+    <string name="lock_try_pin">Enter the PIN anyway</string>
+    <string name="lock_lost_fingerprint_changed">A fingerprint was added or removed on this phone, so the fingerprint can\'t open the lock either.</string>
+    <string name="lock_lost_fingerprint_failed">Your fingerprint couldn\'t open the lock. Nothing was changed. Try again, or restart the phone first.</string>
+    <string name="lock_renew_title">Choose your PIN again</string>
+    <string name="lock_renew_intro">The fingerprint opened the lock and nothing was lost. Choose a PIN of at least %1$d digits; the same one as before is fine.</string>
+    <string name="lock_key_lost">Your PIN isn\'t wrong: this phone can\'t use the secure key behind it any more. That can happen after a phone update. Nothing on your routers is affected.</string>
+    <string name="lock_key_lost_forgot">A later phone update may bring the key back. Without it, the only way in is \"Forgot PIN?\", which erases what WrtCtrl keeps on this phone.</string>
+    <string name="lock_key_lost_reset">You can reset the lock and keep your routers and settings.</string>
+    <string name="lock_reset_keep_body">Your routers and settings stay on this phone. The saved passwords can\'t be opened any more, unless \"Background checks while locked\" is on, so you enter them again. You choose a new PIN first; until that\'s done nothing changes. Your phone\'s screen lock is asked for now, so only you can reset it.</string>
+    <string name="error_login_lost">This phone can\'t open the saved login for %1$s any more. Nothing was sent to the router. Edit the router and enter the login again.</string>
+    <string name="error_login_busy">The phone\'s secure storage didn\'t answer, so the login for %1$s couldn\'t be read. Try again in a moment.</string>
+    <string name="setup_not_saved">The login works, but the phone\'s secure storage couldn\'t save it. Nothing was changed. Try again, or restart the phone first.</string>
+    <string name="routers_damaged">The list of routers saved on this phone can\'t be read: it is damaged, or was written by a newer version of WrtCtrl. It stays saved when you add routers here. If you installed an older version, update WrtCtrl first.</string>
+    <string name="lock_background_failed">Couldn\'t change this now. Try again.</string>
 </resources>

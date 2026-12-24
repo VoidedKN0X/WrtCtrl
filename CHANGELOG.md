@@ -4,6 +4,21 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.15.3 (2026-12-24)
+
+Not checked on a phone yet.
+
+### Fixed
+- **A saved password or session is never lost because the phone's secure storage failed for a moment.** WrtCtrl wrote back what it couldn't read as empty, at an unlock or when it signed in again. Now the saved text stays exactly as it is until you enter the login again.
+- **When the phone can't open a saved login, WrtCtrl says so** and sends nothing to that router until you enter it again. The router stays in the list.
+- **A damaged list of routers is no longer thrown away.** WrtCtrl says that it can't be read and keeps it beside the new one.
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. WrtCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your routers and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- After a fingerprint was added on the phone, fingerprint unlock turns itself off once the PIN has opened the app, instead of saying so at every lock. Turn it on again in Settings.
+
+### Security
+- New keys for the PIN and the login are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v1.15.2 (2026-12-23)
 
 Seen on a Galaxy S9 with the code of this version, in English, with a stand-in for an OpenWrt router: the update from 1.15.1 with the sign-in kept and the PIN still working, also at the second start; the reset with both questions, after which nothing was left; and a reset that was cut off, finished at the next start. Not tried: push (so also not giving up the push address at ntfy), a phone with its own screen lock (you then confirm with that first), and the other languages on the phone.

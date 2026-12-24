@@ -168,8 +168,8 @@ private class AccessDenied(message: String?) : IOException(message)
 class UbusClient(
     val router: Router,
     baseHttp: OkHttpClient,
-    /** Reads the saved login (Keystore decryption). Called once, on first use and off the main thread. */
-    loadSecrets: () -> RouterSecrets,
+    /** Reads the saved login (Keystore decryption). Called on first use and off the main thread. */
+    private val loadSecrets: () -> RouterSecrets,
     /** The saved setting, not this copy of the router: a client made before read-only was switched on must not keep writing. */
     private val isReadOnly: () -> Boolean = { router.readOnly },
     private val onSecretsChanged: (RouterSecrets) -> Unit = {},
@@ -183,19 +183,23 @@ class UbusClient(
     val http: OkHttpClient get() = lazyHttp.value
     private val endpoint: HttpUrl = endpointFor(router.url)
     private val loginLock = Mutex()
-    private val lazySecrets = lazy(loadSecrets)
+    private val secretsLock = Any()
 
-    /** Replaces the loaded login after signing in again; null until then. */
     @Volatile
-    private var updatedSecrets: RouterSecrets? = null
+    private var loadedSecrets: RouterSecrets? = null
 
-    val secrets: RouterSecrets get() = updatedSecrets ?: lazySecrets.value
+    /** The login; replaced after signing in again. */
+    val secrets: RouterSecrets
+        get() = loadedSecrets ?: synchronized(secretsLock) {
+            // Not kept when the secure storage only didn't answer: the next call asks again.
+            loadedSecrets ?: loadSecrets().also { if (!it.busy) loadedSecrets = it }
+        }
 
     private suspend fun warm() {
-        if (lazyHttp.isInitialized() && lazySecrets.isInitialized()) return
+        if (lazyHttp.isInitialized() && loadedSecrets != null) return
         withContext(Dispatchers.IO) {
             lazyHttp.value
-            lazySecrets.value
+            secrets
         }
     }
 
@@ -284,14 +288,15 @@ class UbusClient(
     private suspend fun signIn(stale: String, force: Boolean = false) = loginLock.withLock {
         // Another call already signed in again while this one waited.
         if (!force && secrets.session.isNotBlank() && secrets.session != stale) return@withLock
-        if (secrets.password.isEmpty()) throw RouterError.Unauthorized(null)
-        val res = login(http, router.url, router.username, secrets.password)
-        val updated = secrets.copy(
+        val saved = secrets
+        if (saved.password.isEmpty()) throw if ("password" in saved.unreadable) RouterError.LoginLost(saved.busy) else RouterError.Unauthorized(null)
+        val res = login(http, router.url, router.username, saved.password)
+        val updated = saved.copy(
             session = res.session,
             sessionIssuedAt = System.currentTimeMillis(),
             sessionTimeout = res.timeout,
         )
-        updatedSecrets = updated
+        loadedSecrets = updated
         acl = res.acl
         knownAcls[router.id] = KnownAcl(hashOf(res.session), res.acl)
         runCatching { onSecretsChanged(updated) }

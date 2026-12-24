@@ -92,7 +92,8 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) {
             lockPrefs.backgroundChecks = backgroundChecks
             vault.setUp(pin)
-            routerStore.resealAll(sealing())
+            // The PIN counts from here on; what fails now is done at the next unlock.
+            runCatching { routerStore.resealAll(sealing()) }
         }
         settings.update { it.copy(lockOnOpen = false) }
     }
@@ -106,12 +107,25 @@ class AppContainer(val context: Context) {
         sessions.setLocked(false)
     }
 
-    /** Switches "Background checks while locked" (only while unlocked, so every login can be re-encrypted). */
-    suspend fun setBackgroundChecks(on: Boolean) {
-        withContext(Dispatchers.Default) {
+    /**
+     * Switches "Background checks while locked" (only while unlocked, so every login can be re-encrypted). False when the
+     * logins couldn't be written the other way just now; nothing changed then.
+     */
+    suspend fun setBackgroundChecks(on: Boolean): Boolean = withContext(Dispatchers.Default) {
+        runCatching {
+            routerStore.resealAll(vault.enabled && !on)
             lockPrefs.backgroundChecks = on
-            routerStore.resealAll(sealing())
-        }
+        }.isSuccess
+    }
+
+    /**
+     * The PIN chosen after resetting a lock whose key was lost. It takes the place of the old one in one step. Routers and
+     * settings stay; logins sealed with the lost lock can't be opened any more, and WrtCtrl asks for them again.
+     */
+    suspend fun resetLostLock(pin: String) {
+        withContext(Dispatchers.Default) { vault.setUp(pin) }
+        // Locked while the PIN was being saved: the new PIN counts, and it is asked for now.
+        if (vault.isOpen) onUnlocked() else AppLock.lock()
     }
 
     /**
@@ -173,6 +187,8 @@ class AppContainer(val context: Context) {
         appScope.launch(Dispatchers.IO) {
             runCatching { ClientNotes.migrate(context) }
             CheckStore.sealExisting(context)
+            // Without the lock's seal nothing else moves the logins to a new Keystore key, while the old one still works.
+            if (!sealing()) runCatching { routerStore.resealAll(false) }
         }
     }
 }

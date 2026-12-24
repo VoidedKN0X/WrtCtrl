@@ -1,30 +1,43 @@
 package com.vknxworks.wrtctrl.data.router
 
 import android.content.Context
-import android.util.Base64
-import com.vknxworks.wrtctrl.data.crypto.KeystoreAes
+import android.content.SharedPreferences
 import com.vknxworks.wrtctrl.data.lock.LockVault
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import javax.crypto.Cipher
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
+
+/** The [RouterStore] on the phone. */
+fun RouterStore(context: Context, vault: LockVault, sealing: () -> Boolean) = RouterStore(
+    context.getSharedPreferences("routers", Context.MODE_PRIVATE),
+    KeystoreCrypto,
+    object : Sealer {
+        override val isOpen get() = vault.isOpen
+        override fun isSealed(plain: String) = LockVault.isSealed(plain)
+        override fun seal(plain: String) = vault.seal(plain)
+        override fun open(sealed: String) = vault.open(sealed)
+    },
+    sealing,
+)
 
 /**
  * Saved routers and the active one. Router settings are plain JSON; every secret (password and
  * ubus session) is encrypted with an AES-GCM key that lives in the Android Keystore
- * and never leaves it. Nothing here is backed up or moved to another phone (see data_extraction_rules).
+ * and never leaves it, see [KeystoreCrypto]. Nothing here is backed up or moved to another phone (see data_extraction_rules).
  */
 class RouterStore(
-    context: Context,
-    private val vault: LockVault,
+    private val sp: SharedPreferences,
+    private val box: SecretBox,
+    lock: Sealer,
     /** Whether new secrets are also sealed with the app lock's key (app lock on, background checks off). */
     private val sealing: () -> Boolean,
 ) {
-    private val sp = context.getSharedPreferences("routers", Context.MODE_PRIVATE)
+    private val texts = SavedTexts(box, lock)
+
+    // Before the list below is read: that sets it.
+    private var damagedList = false
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val listSerializer = ListSerializer(Router.serializer())
 
@@ -35,17 +48,27 @@ class RouterStore(
         ?: _routers.value.firstOrNull()?.id)
     val activeId: StateFlow<String?> = _activeId.asStateFlow()
 
+    /** There is a saved list of routers, but it can't be read. It is put aside, never written over. */
+    val damaged: Boolean get() = damagedList
+
     private fun load(): List<Router> = try {
         sp.getString(KEY_ROUTERS, null)?.let { json.decodeFromString(listSerializer, it) } ?: emptyList()
     } catch (_: Exception) {
+        damagedList = true
         emptyList()
+    }
+
+    /** The first new list after one that couldn't be read: the old text stays, under another name. */
+    private fun SharedPreferences.Editor.keepDamaged() = apply {
+        if (damagedList) sp.getString(KEY_ROUTERS, null)?.let { putString(KEY_ROUTERS + "_unreadable_" + System.currentTimeMillis(), it) }
+        damagedList = false
     }
 
     @Synchronized
     fun save(router: Router) {
         val list = _routers.value.filterNot { it.id == router.id } + router
         val sorted = list.sortedBy { s -> _routers.value.indexOfFirst { it.id == s.id }.let { if (it < 0) Int.MAX_VALUE else it } }
-        sp.edit().putString(KEY_ROUTERS, json.encodeToString(listSerializer, sorted)).apply()
+        sp.edit().keepDamaged().putString(KEY_ROUTERS, json.encodeToString(listSerializer, sorted)).apply()
         CleartextPolicy.syncSaved(sorted)
         _routers.value = sorted
     }
@@ -74,45 +97,54 @@ class RouterStore(
         _activeId.value = id
     }
 
-    fun secrets(id: String): RouterSecrets = RouterSecrets(
-        password = decrypt(sp.getString(secretKey(id, "password"), null)),
-        session = decrypt(sp.getString(secretKey(id, "session"), null)),
-        sessionIssuedAt = sp.getLong(secretKey(id, "session_at"), 0),
-        sessionTimeout = sp.getLong(secretKey(id, "session_timeout"), 0),
-    )
+    /** [wait]: when something can't be opened, once more a moment later; off the main thread. */
+    fun secrets(id: String, wait: Boolean = false): RouterSecrets {
+        var read = SECRETS.associateWith { texts.read(sp.getString(secretKey(id, it), null)) }
+        if (wait && read.values.any { it is Secret.Unreadable }) {
+            box.pause()
+            read = read.mapValues { (what, was) -> if (was is Secret.Unreadable) texts.read(sp.getString(secretKey(id, what), null)) else was }
+        }
+        fun text(what: String) = (read[what] as? Secret.Text)?.value.orEmpty()
+        return RouterSecrets(
+            password = text("password"),
+            session = text("session"),
+            sessionIssuedAt = sp.getLong(secretKey(id, "session_at"), 0),
+            sessionTimeout = sp.getLong(secretKey(id, "session_timeout"), 0),
+            unreadable = read.filterValues { it is Secret.Unreadable }.keys,
+            busy = read.values.any { (it as? Secret.Unreadable)?.busy == true },
+        )
+    }
 
-    fun saveSecrets(id: String, s: RouterSecrets) = saveSecrets(id, s, sealing())
-
+    /** Saves a login. What [s] says it couldn't open stays as it was saved. Throws when it can't be saved; nothing changed then. */
     @Synchronized
-    private fun saveSecrets(id: String, s: RouterSecrets, seal: Boolean) {
-        // Locked: the key isn't in memory, so nothing can be sealed. Keep what's stored rather than
-        // writing a login that isn't sealed (or losing it).
-        if (seal && !vault.isOpen) return
-        sp.edit()
-            .putString(secretKey(id, "password"), encrypt(s.password, seal))
-            .putString(secretKey(id, "session"), encrypt(s.session, seal))
-            .putLong(secretKey(id, "session_at"), s.sessionIssuedAt)
-            .putLong(secretKey(id, "session_timeout"), s.sessionTimeout)
-            .commit()
+    fun saveSecrets(id: String, s: RouterSecrets) {
+        val e = sp.edit()
+        fun put(what: String, plain: String) {
+            if (plain.isEmpty() && what in s.unreadable) return
+            e.putString(secretKey(id, what), texts.write(plain, sealing()))
+        }
+        put("password", s.password)
+        put("session", s.session)
+        e.putLong(secretKey(id, "session_at"), s.sessionIssuedAt).putLong(secretKey(id, "session_timeout"), s.sessionTimeout)
+        check(e.commit()) { "not saved" }
     }
 
     /**
-     * Stores every router's secrets again, sealed with the app lock's key or not. Only while it's unlocked
-     * (or nothing is sealed), so every secret can be read first.
+     * Stores every router's secrets again, sealed with the app lock's key or not, and with a new Keystore key when they
+     * have one from an earlier version. All or nothing: it throws when one can't be written the other way now. What can't
+     * be opened any more stays as it is.
      */
     @Synchronized
     fun resealAll(seal: Boolean) {
-        if (vault.enabled && !vault.isOpen) return
-        _routers.value.forEach { router ->
-            // Already as asked: leave it alone (this also runs at every unlock).
-            if (!sealedAs(router.id, seal)) saveSecrets(router.id, secrets(router.id), seal)
+        val e = sp.edit()
+        var changed = false
+        for (router in _routers.value) for (what in SECRETS) {
+            val key = secretKey(router.id, what)
+            val was = sp.getString(key, null) ?: continue
+            val now = texts.again(was, seal)
+            if (now != was) { e.putString(key, now); changed = true }
         }
-    }
-
-    /** Whether every stored secret of [id] is already sealed (or not) as [seal] says. */
-    private fun sealedAs(id: String, seal: Boolean): Boolean = listOf("password", "session").all { what ->
-        val inner = keystoreOpen(sp.getString(secretKey(id, what), null)) ?: return@all true
-        LockVault.isSealed(inner) == seal
+        if (changed) check(e.commit()) { "not saved" }
     }
 
     /** Deletes every router and its secrets ("Forgot PIN?"). */
@@ -126,46 +158,9 @@ class RouterStore(
 
     private fun secretKey(id: String, what: String) = "secret_${id}_$what"
 
-    // --- Keystore AES-GCM ---
-
-    /** StrongBox for a new key when the phone has one; an existing key is kept (see [KeystoreAes]). */
-    private fun key(): SecretKey = KeystoreAes.key(KEY_ALIAS)
-
-    private fun encrypt(plain: String, seal: Boolean): String? {
-        if (plain.isEmpty()) return null
-        return try {
-            // With the app lock's key on top, the secret can't be read while the app is locked.
-            val inner = if (seal) vault.seal(plain) ?: return null else plain
-            val c = Cipher.getInstance("AES/GCM/NoPadding")
-            c.init(Cipher.ENCRYPT_MODE, key())
-            Base64.encodeToString(c.iv + c.doFinal(inner.toByteArray()), Base64.NO_WRAP)
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    /** The Keystore layer only: the secret, or the app lock's sealed form of it. Null when there's none. */
-    private fun keystoreOpen(stored: String?): String? {
-        if (stored.isNullOrEmpty()) return null
-        return try {
-            val raw = Base64.decode(stored, Base64.NO_WRAP)
-            val c = Cipher.getInstance("AES/GCM/NoPadding")
-            c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, raw, 0, 12))
-            String(c.doFinal(raw, 12, raw.size - 12))
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    private fun decrypt(stored: String?): String {
-        val inner = keystoreOpen(stored) ?: return ""
-        // Sealed with the app lock's key: readable only while unlocked.
-        return if (LockVault.isSealed(inner)) vault.open(inner).orEmpty() else inner
-    }
-
     private companion object {
         const val KEY_ROUTERS = "routers"
         const val KEY_ACTIVE = "active"
-        const val KEY_ALIAS = "wrtctrl_secrets"
+        val SECRETS = listOf("password", "session")
     }
 }

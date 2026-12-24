@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.settings
 
+import kotlinx.coroutines.Dispatchers
 import com.vknxworks.wrtctrl.ui.theme.PulseAccent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -139,7 +140,11 @@ fun SettingsScreen() {
                         stringResource(R.string.lock_background_subtitle),
                         checked = c.lockPrefs.backgroundChecks,
                         icon = Icons.Outlined.Notifications,
-                    ) { on -> c.appScope.launch { c.setBackgroundChecks(on) } }
+                    ) { on ->
+                        c.appScope.launch(Dispatchers.Main) {
+                            if (!c.setBackgroundChecks(on)) Toast.makeText(context, R.string.lock_background_failed, Toast.LENGTH_LONG).show()
+                        }
+                    }
                 }
                 GroupSwitch(
                     stringResource(R.string.hide_screenshots),

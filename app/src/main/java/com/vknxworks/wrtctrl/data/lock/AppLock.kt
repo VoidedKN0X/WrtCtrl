@@ -62,6 +62,12 @@ object AppLock {
     var returns by mutableIntStateOf(0)
         private set
 
+    /** Opened with the fingerprint because the PIN's key is lost: a PIN has to be chosen before the app shows anything. */
+    var renewing by mutableStateOf(false)
+
+    /** The PIN's key is lost and the phone's owner is choosing a new PIN; until it's saved nothing changes. */
+    var resetting by mutableStateOf(false)
+
     /** A PIN screen shown on top of the app: turning the lock on or off, or changing the PIN. */
     var request by mutableStateOf<PinRequest?>(null)
 
@@ -176,6 +182,8 @@ object AppLock {
     private fun onBackground() {
         val c = container ?: return
         if (authenticating) return
+        // Left without choosing a PIN: closed again, and it can be done the same way next time.
+        if (renewing || resetting) lock()
         backgroundedAt = SystemClock.elapsedRealtime()
         // Only right after the app opened something itself; leaving later still counts.
         exemptTrip = expectReturnAt > 0 && backgroundedAt - expectReturnAt < 5_000
@@ -227,6 +235,8 @@ object AppLock {
     fun lock() {
         val c = container ?: return
         _state.value = State.LOCKED
+        renewing = false
+        resetting = false
         lockCount++
         request = null
         confirm?.complete(false)
@@ -237,6 +247,8 @@ object AppLock {
 
     fun markUnlocked() {
         backgroundedAt = 0L
+        renewing = false
+        resetting = false
         lastConfirmAt = SystemClock.elapsedRealtime()
         _state.value = State.UNLOCKED
     }

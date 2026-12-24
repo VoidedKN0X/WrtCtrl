@@ -10,6 +10,7 @@ fun errorMessage(context: Context, e: Throwable, host: String): String {
         is RouterError.Unreachable -> context.getString(R.string.error_unreachable, host)
         is RouterError.UntrustedCertificate -> context.getString(R.string.error_untrusted_cert, host)
         is RouterError.PinMismatch -> context.getString(R.string.error_pin_mismatch, host)
+        is RouterError.LoginLost -> context.getString(if (e.busy) R.string.error_login_busy else R.string.error_login_lost, host)
         is RouterError.Unauthorized -> context.getString(R.string.error_bad_password)
         is RouterError.Forbidden -> context.getString(R.string.error_forbidden)
         is RouterError.NotOpenWrt -> context.getString(R.string.error_not_openwrt, host)

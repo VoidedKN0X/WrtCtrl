@@ -856,4 +856,24 @@
     <string name="history_no_rrdtool_title">rrdtool is niet geïnstalleerd</string>
     <string name="history_no_rrdtool_body">WrtCtrl leest de historiek met rrdtool, dat bij luci-app-statistics hoort. Installeer dat pakket op de router en kijk hier dan opnieuw.</string>
     <string name="history_footer">Gemiddelden die de router zelf heeft bijgehouden (collectd). Raak een grafiek aan om een waarde te lezen. Er wordt niets opnieuw geladen tot je erom vraagt.</string>
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_reset_keep">Vergrendeling opnieuw instellen, instellingen houden</string>
+    <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een telefoonupdate. Aan je routers verandert niets.</string>
+    <string name="lock_key_lost_forgot">Een latere telefoonupdate kan de sleutel terugbrengen. Zonder die sleutel kom je alleen binnen met \"Pincode vergeten?\", dat wist wat WrtCtrl op deze telefoon bewaart.</string>
+    <string name="lock_key_lost_reset">Je kunt de vergrendeling opnieuw instellen en je routers en instellingen houden.</string>
+    <string name="lock_reset_keep_body">Je routers en instellingen blijven op deze telefoon. De bewaarde wachtwoorden kunnen niet meer worden geopend, behalve als \"Achtergrondcontroles tijdens vergrendeling\" aan staat, dus je voert ze opnieuw in. Je kiest eerst een nieuwe pincode; tot dat gedaan is verandert er niets. De schermvergrendeling van je telefoon wordt nu gevraagd, zodat alleen jij dit kunt doen.</string>
+    <string name="error_login_lost">Deze telefoon kan de bewaarde login voor %1$s niet meer openen. Er is niets naar de router gestuurd. Bewerk de router en voer de login opnieuw in.</string>
+    <string name="error_login_busy">De beveiligde opslag van de telefoon gaf geen antwoord, dus de login voor %1$s kon niet worden gelezen. Probeer het zo opnieuw.</string>
+    <string name="setup_not_saved">De login werkt, maar de beveiligde opslag van de telefoon kon hem niet bewaren. Er is niets veranderd. Probeer het opnieuw of start eerst de telefoon opnieuw.</string>
+    <string name="routers_damaged">De lijst met routers op deze telefoon kan niet worden gelezen: hij is beschadigd of geschreven door een nieuwere versie van WrtCtrl. Hij blijft bewaard als je hier routers toevoegt. Heb je een oudere versie geïnstalleerd, werk WrtCtrl dan eerst bij.</string>
+    <string name="lock_background_failed">Dit kon nu niet worden gewijzigd. Probeer het opnieuw.</string>
 </resources>
