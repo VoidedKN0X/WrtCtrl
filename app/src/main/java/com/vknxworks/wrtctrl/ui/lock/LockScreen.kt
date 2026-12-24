@@ -558,7 +558,7 @@ private fun ConfirmChangeScreen(activity: FragmentActivity, onResult: (Boolean) 
                 onResult(true)
             } else {
                 lockout = vault.lockoutRemaining()
-                message = wrongText
+                message = if (result == LockVault.PinResult.NotTried) activity.getString(R.string.lock_no_answer) else wrongText
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 for (x in listOf(18f, -14f, 10f, -6f, 0f)) shake.animateTo(x, tween(45))
             }
