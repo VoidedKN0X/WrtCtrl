@@ -312,7 +312,7 @@
     <string name="notes_unreadable_retry">Erneut versuchen</string>
     <string name="notes_unreadable_start_empty">Leer beginnen</string>
     <string name="notes_start_empty_title">Mit leeren Spitznamen und Notizen beginnen?</string>
-    <string name="notes_start_empty_body">Die gespeicherten Spitznamen und Notizen für diesen Router, die sich nicht öffnen lassen, werden auf diesem Handy beiseitegelegt, nicht gelöscht, aber WrtCtrl kann sie nicht mehr anzeigen. Danach kannst du neue speichern.</string>
+    <string name="notes_start_empty_body">Die gespeicherten Spitznamen und Notizen für diesen Router, die sich nicht öffnen lassen, werden auf diesem Handy beiseitegelegt, nicht gelöscht. Danach kannst du neue speichern. Kann das Handy den alten Schlüssel wieder benutzen, kommen die alten zurück.</string>
     <string name="notes_not_saved">Spitzname und Notiz wurden nicht gespeichert</string>
     <string name="client_open_adctrl">In AdCtrl öffnen</string>
     <string name="client_open_adctrl_sub">DNS-Filterung und die Anfragen dieses Geräts</string>

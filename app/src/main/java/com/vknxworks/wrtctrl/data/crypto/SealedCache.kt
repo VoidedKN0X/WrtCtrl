@@ -7,9 +7,9 @@ import java.io.File
  * ([DataKeyStore]). Because they can be made again, the rules are simpler than for data that can't:
  *
  * - [read] takes sealed and ordinary files alike. A sealed file that can't be opened (the key is gone or the
- *   file is damaged) counts as "nothing saved": it is deleted and the app makes it again;
- * - [write] seals when there is a data key (one is made the first time) and writes an ordinary file, as before
- *   encryption, when there is none;
+ *   file is damaged) counts as "nothing saved": the app makes it again and the next [write] takes its place;
+ * - [write] always seals. A lost data key makes way for a new one and is kept aside; while the phone's secure
+ *   storage doesn't answer nothing is written, and never as an ordinary file;
  * - [sealAll] turns the ordinary files left by an older version into sealed ones, each through
  *   [SealedFile.sealInPlace], so a file is always either the old one or the sealed one.
  *
@@ -28,26 +28,14 @@ class SealedCache(private val keys: DataKeyStore) {
             return null
         }
         if (!SealedFile.isSealed(bytes)) return bytes
-        val key = keys.get(create = false)
-        val plain = if (key == null) {
-            null
-        } else {
-            try {
-                SealedFile.open(key, bytes)
-            } catch (e: SealedDataException) {
-                null
-            }
-        }
-        if (plain == null) delete(file)
-        return plain
+        return keys.openSealed(bytes)
     }
 
-    /** Saves [plain] in [file], sealed when there is a data key. Throws when the file can't be written. */
+    /** Saves [plain] in [file], sealed. Throws when it can't be sealed now or the file can't be written; what was saved before stays. */
     @Synchronized
     fun write(file: File, plain: ByteArray) {
-        val key = keys.get(create = true)
-        val sealed = if (key == null) null else SealedFile.sealChecked(key, plain)
-        SealedFile.writeAtomic(file, File(file.path + TMP), sealed ?: plain)
+        val sealed = keys.sealNew(plain) ?: throw java.io.IOException("no key to seal ${file.name} with now")
+        SealedFile.writeAtomic(file, File(file.path + TMP), sealed)
     }
 
     /**
@@ -70,7 +58,7 @@ class SealedCache(private val keys: DataKeyStore) {
         }
         val ordinary = files.filter { !it.name.endsWith(TMP) && !SealedFile.isSealed(it) }
         if (ordinary.isEmpty()) return
-        val key = keys.get(create = true) ?: return
+        val key = keys.keyForNew() ?: return
         ordinary.forEach { SealedFile.sealInPlace(key, it, File(it.path + SEAL_TMP)) }
     }
 

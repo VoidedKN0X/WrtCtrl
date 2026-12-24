@@ -312,7 +312,7 @@
     <string name="notes_unreadable_retry">Réessayer</string>
     <string name="notes_unreadable_start_empty">Repartir à vide</string>
     <string name="notes_start_empty_title">Repartir avec des surnoms et notes vides ?</string>
-    <string name="notes_start_empty_body">Les surnoms et notes enregistrés pour ce routeur qui ne peuvent pas être ouverts sont mis de côté sur ce téléphone, pas supprimés, mais WrtCtrl ne pourra plus les afficher. Vous pourrez ensuite en enregistrer de nouveaux.</string>
+    <string name="notes_start_empty_body">Les surnoms et notes enregistrés pour ce routeur qui ne peuvent pas être ouverts sont mis de côté sur ce téléphone, pas supprimés. Vous pourrez ensuite en enregistrer de nouveaux. Si le téléphone peut de nouveau utiliser l’ancienne clé, les anciens reviennent.</string>
     <string name="notes_not_saved">Le surnom et la note n’ont pas été enregistrés</string>
     <string name="client_open_adctrl">Ouvrir dans AdCtrl</string>
     <string name="client_open_adctrl_sub">Filtrage DNS et requêtes de cet appareil</string>

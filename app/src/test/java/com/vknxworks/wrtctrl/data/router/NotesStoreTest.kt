@@ -21,14 +21,16 @@ class NotesStoreTest {
     private fun tempDir(): File = Files.createTempDirectory("wrtctrl-notes").toFile()
 
     /** Stands in for the Android Keystore: a wrap only its own [secret] can undo. */
-    private class FakeWrapper(var secret: Byte = 7, var broken: Boolean = false) : KeyWrapper {
+    private class FakeWrapper(var secret: Byte = 7, var broken: Boolean = false, var busy: Boolean = false) : KeyWrapper {
+        override fun isBusy(error: Throwable) = busy
+
         override fun wrap(plain: ByteArray): ByteArray {
-            if (broken) throw IllegalStateException("keystore unavailable")
+            if (broken || busy) throw IllegalStateException("keystore unavailable")
             return byteArrayOf(secret) + plain.map { (it + secret).toByte() }
         }
 
         override fun unwrap(wrapped: ByteArray): ByteArray {
-            if (broken) throw IllegalStateException("keystore unavailable")
+            if (broken || busy) throw IllegalStateException("keystore unavailable")
             if (wrapped[0] != secret) throw IllegalStateException("wrong key")
             return wrapped.drop(1).map { (it - secret).toByte() }.toByteArray()
         }
@@ -38,11 +40,6 @@ class NotesStoreTest {
     private class FakeLegacy(val map: MutableMap<String, String> = mutableMapOf(), var failRemove: Boolean = false) : LegacyNotes {
         override fun ids(): Set<String> = map.keys.toSet()
         override fun get(routerId: String): String? = map[routerId]
-        override fun put(routerId: String, json: String): Boolean {
-            map[routerId] = json
-            return true
-        }
-
         override fun remove(routerId: String): Boolean {
             if (failRemove) return false
             map.remove(routerId)
@@ -107,20 +104,52 @@ class NotesStoreTest {
     }
 
     @Test
-    fun withoutAKeyTheOldPreferencesAreUsedAsBefore() {
+    fun withoutAKeyNothingIsWrittenUnencrypted() {
         val s = setup(FakeLegacy(mutableMapOf(id to notes)), FakeWrapper(broken = true))
         val store = s.store()
         assertEquals(notes, store.read(id))
-        assertTrue(store.write(id, other))
-        assertEquals(other, s.legacy.get(id))
-        assertEquals(other, store.read(id))
+        assertFalse(store.write(id, other))
+        assertEquals("the ones from before stay", notes, s.legacy.get(id))
+        assertEquals(notes, store.read(id))
         assertFalse(File(s.dir, "$id.json").exists())
         assertFalse(store.unreadable(id))
         // The key works at a later start: the notes move then.
         s.wrapper.broken = false
-        assertEquals(other, s.store().read(id))
+        assertEquals(notes, s.store().read(id))
         assertTrue(SealedFile.isSealed(File(s.dir, "$id.json")))
         assertNull(s.legacy.get(id))
+    }
+
+    /** What version 1.15.2 left behind after a lost key: its dead key file, and notes in plain text. */
+    @Test
+    fun plainNotesFromAfterALostKeyAreSealedWithANewOne() {
+        val s = setup()
+        DataKeyStore(s.keyDir, FakeWrapper()).get(create = true)
+        s.wrapper.secret = 9
+        s.legacy.map[id] = notes
+        s.store().migrateAll()
+        assertTrue(s.legacy.map.isEmpty())
+        assertTrue(SealedFile.isSealed(File(s.dir, "$id.json")))
+        assertEquals(notes, s.store().read(id))
+        assertTrue(s.keyDir.list()!!.any { it.startsWith("data.key.unreadable") })
+    }
+
+    @Test
+    fun aBusyPhoneChangesNothing() {
+        val s = setup()
+        assertTrue(s.store().write(id, notes))
+        val sealed = File(s.dir, "$id.json").readBytes()
+        val keys = s.keyDir.list()!!.toSet()
+        s.wrapper.busy = true
+        val store = s.store()
+        assertNull(store.read(id))
+        assertFalse(store.write(id, other))
+        assertArrayEquals(sealed, File(s.dir, "$id.json").readBytes())
+        assertEquals(keys, s.keyDir.list()!!.toSet())
+        assertTrue(s.legacy.map.isEmpty())
+        s.wrapper.busy = false
+        store.retry()
+        assertEquals(notes, store.read(id))
     }
 
     @Test
@@ -176,8 +205,10 @@ class NotesStoreTest {
         assertArrayEquals(damaged, file.readBytes())
     }
 
+    private fun Setup.asides() = dir.listFiles()!!.filter { ".json.unreadable" in it.name }
+
     @Test
-    fun startEmptySetsTheUnreadableNotesAsideAndNewOnesCanBeSaved() {
+    fun startEmptySetsTheUnreadableNotesAsideAndNewOnesAreSealed() {
         val s = setup()
         assertTrue(s.store().write(id, notes))
         val sealed = File(s.dir, "$id.json").readBytes()
@@ -185,13 +216,47 @@ class NotesStoreTest {
         val lost = s.store()
         assertTrue(lost.setAside(id))
         assertFalse(File(s.dir, "$id.json").exists())
-        assertArrayEquals(sealed, File(s.dir, "$id.json.unreadable").readBytes())
+        assertArrayEquals(sealed, s.asides().single().readBytes())
         assertEquals("{}", lost.read(id))
-        // The key file is never replaced, so there is no usable key: new notes go to the old preferences.
         assertTrue(lost.write(id, other))
-        assertEquals(other, s.legacy.get(id))
-        assertEquals(other, lost.read(id))
-        assertArrayEquals(sealed, File(s.dir, "$id.json.unreadable").readBytes())
+        assertTrue(s.legacy.map.isEmpty())
+        assertTrue(SealedFile.isSealed(File(s.dir, "$id.json")))
+        assertEquals(other, s.store().read(id))
+        assertArrayEquals(sealed, s.asides().single().readBytes())
+    }
+
+    @Test
+    fun notesSetAsideTwiceAreBothKept() {
+        val s = setup()
+        s.dir.mkdirs()
+        File(s.dir, "$id.json.unreadable").writeText("SEALED by an earlier version")
+        assertTrue(s.store().write(id, notes))
+        s.wrapper.secret = 9
+        assertTrue(s.store().run { setAside(id) && write(id, other) })
+        s.wrapper.secret = 11
+        assertTrue(s.store().setAside(id))
+        assertEquals(3, s.asides().size)
+    }
+
+    /** The phone can use the old key again: the notes from before join the ones of today. */
+    @Test
+    fun notesSetAsideComeBackWhenTheyOpenAgain() {
+        val s = setup()
+        assertTrue(s.store().write(id, notes))
+        val oldKeys = s.keyDir.listFiles()!!.associate { it.name to it.readBytes() }
+        s.wrapper.secret = 9
+        assertTrue(s.store().run { setAside(id) && write(id, other) })
+        // Both keys answer: the fake opens only one kind, so today's file is made with the old key again.
+        s.wrapper.secret = 7
+        s.keyDir.listFiles()!!.forEach { it.delete() }
+        oldKeys.forEach { (name, bytes) -> File(s.keyDir, name).writeBytes(bytes) }
+        File(s.dir, "$id.json").delete()
+        s.legacy.map[id] = other
+        val all = s.store().read(id)!!
+        assertTrue("TV" in all && "Printer" in all)
+        assertTrue(s.asides().isEmpty())
+        assertEquals(all, s.store().read(id))
+        assertNull(s.legacy.get(id))
     }
 
     @Test
@@ -210,18 +275,16 @@ class NotesStoreTest {
     }
 
     @Test
-    fun anIdThatIsNoFileNameStaysInTheOldPreferences() {
+    fun anIdThatIsNoFileNameSavesNothing() {
         val s = setup()
         val store = s.store()
         for (odd in listOf("", "../x", "a/b", "a.b")) {
             assertEquals("{}", store.read(odd))
-            assertTrue(store.write(odd, notes))
-            assertEquals(notes, s.legacy.get(odd))
-            assertEquals(notes, store.read(odd))
+            assertFalse(store.write(odd, notes))
             assertFalse(store.unreadable(odd))
             store.forget(odd)
-            assertNull(s.legacy.get(odd))
         }
+        assertTrue(s.legacy.map.isEmpty())
         assertFalse(s.dir.exists())
     }
 

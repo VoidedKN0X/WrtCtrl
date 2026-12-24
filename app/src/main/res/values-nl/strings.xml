@@ -313,7 +313,7 @@
     <string name="notes_unreadable_retry">Opnieuw proberen</string>
     <string name="notes_unreadable_start_empty">Leeg beginnen</string>
     <string name="notes_start_empty_title">Met lege bijnamen en notities beginnen?</string>
-    <string name="notes_start_empty_body">De bewaarde bijnamen en notities voor deze router die niet opengaan, worden op deze telefoon opzijgezet, niet gewist, maar WrtCtrl kan ze niet meer tonen. Daarna kun je nieuwe bewaren.</string>
+    <string name="notes_start_empty_body">De bewaarde bijnamen en notities voor deze router die niet opengaan, worden op deze telefoon opzijgezet, niet gewist. Daarna kun je nieuwe bewaren. Kan de telefoon de oude sleutel weer gebruiken, dan komen de oude terug.</string>
     <string name="notes_not_saved">De bijnaam en notitie zijn niet bewaard</string>
     <string name="client_open_adctrl">Openen in AdCtrl</string>
     <string name="client_open_adctrl_sub">DNS-filtering en de query’s van dit apparaat</string>

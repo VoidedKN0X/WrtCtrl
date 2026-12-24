@@ -326,7 +326,7 @@
     <string name="notes_unreadable_retry">Try again</string>
     <string name="notes_unreadable_start_empty">Start empty</string>
     <string name="notes_start_empty_title">Start with empty nicknames and notes?</string>
-    <string name="notes_start_empty_body">The saved nicknames and notes for this router that can’t be opened are set aside on this phone, not deleted, but WrtCtrl can’t show them again. You can then save new ones.</string>
+    <string name="notes_start_empty_body">The saved nicknames and notes for this router that can’t be opened are set aside on this phone, not deleted. You can then save new ones. If the phone can use the old key again, the old ones come back.</string>
     <string name="notes_not_saved">The nickname and note weren’t saved</string>
     <string name="client_open_adctrl">Open in AdCtrl</string>
     <string name="client_open_adctrl_sub">DNS filtering and this device’s queries</string>

@@ -1,22 +1,21 @@
 package com.vknxworks.wrtctrl.data.router
 
 import com.vknxworks.wrtctrl.data.crypto.DataKeyStore
-import com.vknxworks.wrtctrl.data.crypto.SealedDataException
 import com.vknxworks.wrtctrl.data.crypto.SealedFile
+import com.vknxworks.wrtctrl.data.crypto.keyForNew
+import com.vknxworks.wrtctrl.data.crypto.openSealed
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import java.io.File
 
 /**
  * Where the nicknames and notes were kept before encryption: one JSON text per router in the
- * `client_notes` preferences. Still used when there is no data key, exactly as before.
+ * `client_notes` preferences, unencrypted. Only read now, and emptied as soon as their notes are sealed.
  */
 interface LegacyNotes {
     fun ids(): Set<String>
     fun get(routerId: String): String?
-
-    /** Saves and waits until it's on disk; false when that failed. */
-    fun put(routerId: String, json: String): Boolean
 
     /** Removes and waits until that's on disk; false when that failed. */
     fun remove(routerId: String): Boolean
@@ -37,8 +36,8 @@ interface LegacyNotes {
  *   merged, and the old preferences win for a device both mention, being the newer ones;
  * - a sealed file that can't be opened (the key is gone, or the file is damaged) is never deleted or
  *   overwritten: [read] returns null and [write] refuses, until [setAside] renames it out of the way;
- * - without a usable data key and without a sealed file, notes are read from and saved to the old
- *   preferences as before.
+ * - notes are never written unencrypted. When the data key is lost a new one is made and the old one kept aside;
+ *   while the phone's secure storage doesn't answer nothing is saved, and [write] says so.
  *
  * Everything here can ask the phone's secure hardware for the key: call it off the main thread.
  */
@@ -46,9 +45,12 @@ class NotesStore(private val dir: File, private val keys: DataKeyStore, private 
 
     private fun file(routerId: String) = File(dir, "$routerId.json")
     private fun tmp(routerId: String) = File(dir, "$routerId.json.tmp")
-    private fun aside(routerId: String) = File(dir, "$routerId.json.unreadable")
 
-    /** Only ids that are safe as a file name get a file (router ids are UUIDs); anything else stays in the old preferences. */
+    /** Notes that were set aside, the oldest first. */
+    private fun asides(routerId: String): List<File> =
+        dir.listFiles().orEmpty().filter { it.name.startsWith("$routerId.json.unreadable") }.sortedBy { it.name }
+
+    /** Only ids that are safe as a file name get a file (router ids are UUIDs); for anything else nothing is saved. */
     private fun usable(routerId: String) =
         routerId.isNotEmpty() && routerId.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '-' || it == '_' }
 
@@ -59,14 +61,13 @@ class NotesStore(private val dir: File, private val keys: DataKeyStore, private 
         if (!usable(routerId)) return old ?: EMPTY
         val file = file(routerId)
         if (!file.exists()) {
-            if (old == null) return EMPTY
+            if (old == null) return joined(routerId, EMPTY)
             // From before encryption: seal a copy, check it, and only then drop the old one.
-            val key = keys.get(create = true)
-            if (key != null && writeSealed(key, routerId, old)) legacy.remove(routerId)
-            return old
+            if (writeSealed(routerId, old)) legacy.remove(routerId)
+            return joined(routerId, old)
         }
         val text = open(file) ?: return null
-        if (old == null) return text
+        if (old == null) return joined(routerId, text)
         // Both exist. The same notes twice: a move that stopped before its last step. Different notes: an
         // older version of the app saved some after this one had sealed the file.
         val fileNotes = parse(text)
@@ -78,9 +79,18 @@ class NotesStore(private val dir: File, private val keys: DataKeyStore, private 
             return text
         }
         val mergedText = merged.toString()
-        val key = keys.get(create = false)
-        if (key != null && writeSealed(key, routerId, mergedText)) legacy.remove(routerId)
+        if (writeSealed(routerId, mergedText)) legacy.remove(routerId)
         return mergedText
+    }
+
+    /** [text] with the notes that were set aside and open again; what you have now wins. They go once that is saved. */
+    private fun joined(routerId: String, text: String): String {
+        val back = asides(routerId).mapNotNull { f -> open(f)?.let(::parse)?.let { f to it } }
+        if (back.isEmpty()) return text
+        val now = parse(text) ?: return text
+        val merged = JsonObject(back.fold(emptyMap<String, JsonElement>()) { all, (_, more) -> all + more } + now).toString()
+        if (writeSealed(routerId, merged)) back.forEach { (f, _) -> f.delete() }
+        return merged
     }
 
     /**
@@ -89,23 +99,14 @@ class NotesStore(private val dir: File, private val keys: DataKeyStore, private 
      */
     @Synchronized
     fun write(routerId: String, json: String): Boolean {
-        if (!usable(routerId)) return legacy.put(routerId, json)
+        if (!usable(routerId)) return false
         val file = file(routerId)
-        if (file.exists()) {
-            // Only a file that can be opened may be replaced.
-            if (open(file) == null) return false
-            val key = keys.get(create = true) ?: return false
-            if (!writeSealed(key, routerId, json)) return false
-            // An old copy still around (its removal failed earlier) must not come back as "newer" notes.
-            if (legacy.get(routerId) != null) legacy.remove(routerId)
-            return true
-        }
-        val key = keys.get(create = true)
-        if (key != null && writeSealed(key, routerId, json)) {
-            legacy.remove(routerId)
-            return true
-        }
-        return legacy.put(routerId, json)
+        // Only a file that can be opened may be replaced.
+        if (file.exists() && open(file) == null) return false
+        if (!writeSealed(routerId, json)) return false
+        // An old copy still around (its removal failed earlier) must not come back as "newer" notes.
+        if (legacy.get(routerId) != null) legacy.remove(routerId)
+        return true
     }
 
     /** Moves every router's notes that are still in the old preferences into sealed files. */
@@ -128,16 +129,16 @@ class NotesStore(private val dir: File, private val keys: DataKeyStore, private 
     }
 
     /**
-     * "Start empty": renames notes that can't be opened to `<router id>.json.unreadable` (kept, not deleted)
-     * so new ones can be saved. Does nothing, and returns false, when the notes can be opened after all.
+     * "Start empty": renames notes that can't be opened to `<router id>.json.unreadable-<time>` (kept, never
+     * over an earlier one) so new ones can be saved. They join them again if they ever open ([read]). Does nothing, and returns false, when the notes can be opened after all.
      */
     @Synchronized
     fun setAside(routerId: String): Boolean {
         if (!unreadable(routerId)) return false
         return try {
-            val aside = aside(routerId)
-            aside.delete()
-            file(routerId).renameTo(aside)
+            var time = System.currentTimeMillis()
+            while (File(dir, "$routerId.json.unreadable-$time").exists()) time++
+            file(routerId).renameTo(File(dir, "$routerId.json.unreadable-$time"))
         } catch (e: Exception) {
             false
         }
@@ -153,7 +154,7 @@ class NotesStore(private val dir: File, private val keys: DataKeyStore, private 
         try {
             file(routerId).delete()
             tmp(routerId).delete()
-            aside(routerId).delete()
+            asides(routerId).forEach { it.delete() }
         } catch (ignored: Exception) {
         }
     }
@@ -166,17 +167,14 @@ class NotesStore(private val dir: File, private val keys: DataKeyStore, private 
             return null
         }
         if (!SealedFile.isSealed(bytes)) return bytes.toString(Charsets.UTF_8)
-        val key = keys.get(create = false) ?: return null
-        return try {
-            SealedFile.open(key, bytes).toString(Charsets.UTF_8)
-        } catch (e: SealedDataException) {
-            null
-        }
+        return keys.openSealed(bytes)?.toString(Charsets.UTF_8)
     }
 
-    private fun writeSealed(key: ByteArray, routerId: String, json: String): Boolean = try {
+    /** A lost key makes way for a new one and is kept. False, and nothing written, while there is none to be had. */
+    private fun writeSealed(routerId: String, json: String): Boolean = try {
         dir.mkdirs()
-        SealedFile.writeSealedChecked(key, file(routerId), tmp(routerId), json.toByteArray(Charsets.UTF_8))
+        val key = keys.keyForNew()
+        key != null && SealedFile.writeSealedChecked(key, file(routerId), tmp(routerId), json.toByteArray(Charsets.UTF_8))
     } catch (e: Exception) {
         false
     }

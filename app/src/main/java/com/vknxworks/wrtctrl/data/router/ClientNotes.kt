@@ -111,8 +111,6 @@ private class PrefsNotes(private val prefs: SharedPreferences) : LegacyNotes {
         null
     }
 
-    override fun put(routerId: String, json: String): Boolean = prefs.edit().putString(routerId, json).commit()
-
     override fun remove(routerId: String): Boolean = prefs.edit().remove(routerId).commit()
 
     override fun forget(routerId: String) {

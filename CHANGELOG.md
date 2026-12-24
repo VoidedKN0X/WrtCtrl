@@ -14,11 +14,13 @@ Not checked on a phone yet.
 - **A damaged list of routers is no longer thrown away.** WrtCtrl says that it can't be read and keeps it beside the new one.
 - **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. WrtCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your routers and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
 - After a fingerprint was added on the phone, fingerprint unlock turns itself off once the PIN has opened the app, instead of saying so at every lock. Turn it on again in Settings.
+- "Start empty" for names and notes never replaces an earlier set that was kept aside, and a set that can be opened again comes back by itself.
 - A save that fails halfway no longer costs the last good copy of the file.
 
 ### Security
 - New keys for the PIN and the login are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
 - The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+- **The names and notes you give to devices are always encrypted.** When the phone lost the key they are sealed with and you chose "Start empty", or had none yet, new names and notes were saved unencrypted in WrtCtrl's own private folder. So were the notes of its background checks. Now WrtCtrl makes a new key, keeps the old one aside, and seals the ones that were left unencrypted. While the secure storage doesn't answer nothing is saved, and WrtCtrl says so.
 
 ## v1.15.2 (2026-12-23)
 
