@@ -5,7 +5,6 @@ import com.vknxworks.wrtctrl.data.notify.Notifier
 import com.vknxworks.wrtctrl.data.notify.NotifyWorker
 import com.vknxworks.wrtctrl.data.notify.Push
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 class WrtCtrlApp : Application() {
@@ -20,12 +19,12 @@ class WrtCtrlApp : Application() {
         val c = container
         c.appScope.launch {
             // Keep the background check and the registration with ntfy in line with the settings.
-            val first = c.notifySettings.current()
-            NotifyWorker.schedule(this@WrtCtrlApp, first)
-            Push.start(this@WrtCtrlApp, first.push)
-            c.notifySettings.settings.drop(1).distinctUntilChanged().collect { s ->
+            // While those can't be read this waits: the planned check stays, and does nothing meanwhile.
+            var first = true
+            c.notifySettings.saved.distinctUntilChanged().collect { s ->
                 NotifyWorker.schedule(this@WrtCtrlApp, s)
-                Push.load(this@WrtCtrlApp, s.push)
+                if (first) Push.start(this@WrtCtrlApp, s.push) else Push.load(this@WrtCtrlApp, s.push)
+                first = false
             }
         }
     }

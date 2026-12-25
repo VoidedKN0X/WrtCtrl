@@ -1,6 +1,9 @@
 package com.vknxworks.wrtctrl.data.router
 
 import android.content.SharedPreferences
+import com.vknxworks.wrtctrl.data.lock.TwicePrefs
+import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -97,6 +100,73 @@ class RouterStoreTest {
         assertFalse(s.damaged)
         assertEquals("x$list", map.entries.single { it.key.startsWith("routers_unreadable_") }.value)
         assertEquals("old:secret", map["secret_a_password"])
+    }
+
+    // On the phone: two files. Android reads a broken one as an empty one, without a word.
+    private val dir = java.nio.file.Files.createTempDirectory("routers").toFile()
+    private val xml = File(dir, "shared_prefs/routers.xml").apply { parentFile!!.mkdirs() }
+    private val copy = File(dir, "no_backup/routers.copy")
+
+    @After fun clean() { dir.deleteRecursively() }
+
+    private fun start() = RouterStore(TwicePrefs(FakePrefs(map), xml, copy, null) { it.run() }, box, lock) { seal }
+    private fun damage() { map.clear(); xml.writeText("\u0000\u0000") }
+
+    @Test fun theRoutersComeBackFromTheCopy() {
+        assertEquals("Home", start().routers.value.single().name)
+        damage()
+        val s = start()
+        assertFalse(s.damaged)
+        assertEquals("Home", s.routers.value.single().name)
+        assertEquals("secret", s.secrets("a").password)
+        assertEquals(5L, s.secrets("a").sessionIssuedAt)
+    }
+
+    @Test fun withBothDamagedItIsNotNoRouters() {
+        start()
+        val whole = copy.readText()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        assertTrue(s.damaged && s.unread)
+        assertEquals(emptyList<Router>(), s.routers.value)
+        s.resealAll(false)
+        s.setActive(null)
+        assertEquals("not written over", "x", copy.readText())
+        assertFalse(s.readAgain())
+        copy.writeText(whole)
+        assertTrue(s.readAgain())
+        assertFalse(s.damaged)
+        assertEquals("a", s.activeId.value)
+        assertEquals("secret", start().secrets("a").password)
+    }
+
+    @Test fun aNewRouterAfterThatPutsTheOldFilesAside() {
+        start()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        s.saveSecrets("b", RouterSecrets(password = "other"))
+        s.save(Router(id = "b", name = "New", url = "https://other.example"))
+        s.setActive("b")
+        assertFalse(s.damaged)
+        assertEquals(listOf("New"), start().routers.value.map { it.name })
+        assertEquals("other", start().secrets("b").password)
+        assertTrue(copy.parentFile!!.listFiles()!!.any { ".unreadable-" in it.name && it.readText() == "x" })
+    }
+
+    /** They came back while the new one was being added: both are there. */
+    @Test fun aNewRouterNeverHidesRoutersThatAreBack() {
+        start()
+        val whole = copy.readText()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        copy.writeText(whole)
+        s.saveSecrets("b", RouterSecrets(password = "other"))
+        s.save(Router(id = "b", name = "New", url = "https://other.example"))
+        assertEquals(listOf("Home", "New"), start().routers.value.map { it.name })
+        assertEquals("secret", start().secrets("a").password)
     }
 }
 

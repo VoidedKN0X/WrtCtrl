@@ -26,6 +26,7 @@ import com.vknxworks.wrtctrl.ui.theme.signalBarStyle
 import com.vknxworks.wrtctrl.ui.components.WindowPrivacy
 import com.vknxworks.wrtctrl.ui.components.LocalAppCovered
 import com.vknxworks.wrtctrl.ui.components.ApplyDialog
+import com.vknxworks.wrtctrl.ui.components.SettingsNotice
 import com.vknxworks.wrtctrl.ui.nav.Shortcuts
 
 /** A FragmentActivity (not just a ComponentActivity) because the fingerprint prompt needs one. */
@@ -81,6 +82,8 @@ class MainActivity : FragmentActivity() {
                         Box(if (hidden) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) { AppRoot() }
                         // Every configuration change: saving, the rollback countdown and the outcome.
                         if (lock == AppLock.State.UNLOCKED) ApplyDialog()
+                        // Not while a PIN screen covers the app: this is a window of its own.
+                        if (!covered && !closing) SettingsNotice(c.settings.safe)
                     }
                     CompositionLocalProvider(LocalAppCovered provides closing) {
                         if (lock == AppLock.State.UNLOCKED) {

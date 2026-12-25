@@ -46,10 +46,11 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.util.UUID
 
-/** Everything that goes into a settings file: the app settings and the saved routers, nothing secret. */
-private fun currentBackup(c: AppContainer): SettingsBackup {
-    val s = c.settings.settings.value
-    val n = c.notifySettings.settings.value
+/** Everything that goes into a settings file: the app settings and the saved routers, nothing secret. Null when those can't be read. */
+private suspend fun currentBackup(c: AppContainer): SettingsBackup? {
+    val s = c.settings.saved() ?: return null
+    val n = c.notifySettings.savedNow() ?: return null
+    if (c.routerStore.damaged) return null
     return SettingsBackup(
         appVersion = BuildConfig.VERSION_NAME,
         createdAt = OffsetDateTime.now().toString(),
@@ -215,7 +216,7 @@ fun BackupGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val ok = runCatching {
-                val text = SettingsBackups.encode(currentBackup(c))
+                val text = SettingsBackups.encode(currentBackup(c) ?: throw IOException("can't be read"))
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: throw IOException("no stream")
                 }
@@ -230,8 +231,14 @@ fun BackupGroup() {
             stringResource(R.string.sx_export_sub),
             icon = Icons.Outlined.FileUpload,
             onClick = {
-                AppLock.expectReturn()
-                save.launch("wrtctrl-settings-${LocalDate.now()}.json")
+                scope.launch {
+                    if (currentBackup(c) == null) {
+                        Toast.makeText(context, R.string.settings_unreadable, Toast.LENGTH_LONG).show()
+                    } else {
+                        AppLock.expectReturn()
+                        save.launch("wrtctrl-settings-${LocalDate.now()}.json")
+                    }
+                }
             },
         )
         GroupRow(

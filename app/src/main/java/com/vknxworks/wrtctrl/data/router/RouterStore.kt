@@ -3,15 +3,17 @@ package com.vknxworks.wrtctrl.data.router
 import android.content.Context
 import android.content.SharedPreferences
 import com.vknxworks.wrtctrl.data.lock.LockVault
+import com.vknxworks.wrtctrl.data.lock.TwicePrefs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import java.io.IOException
 
 /** The [RouterStore] on the phone. */
 fun RouterStore(context: Context, vault: LockVault, sealing: () -> Boolean) = RouterStore(
-    context.getSharedPreferences("routers", Context.MODE_PRIVATE),
+    TwicePrefs.of(context, "routers"),
     KeystoreCrypto,
     object : Sealer {
         override val isOpen get() = vault.isOpen
@@ -25,7 +27,7 @@ fun RouterStore(context: Context, vault: LockVault, sealing: () -> Boolean) = Ro
 /**
  * Saved routers and the active one. Router settings are plain JSON; every secret (password and
  * ubus session) is encrypted with an AES-GCM key that lives in the Android Keystore
- * and never leaves it, see [KeystoreCrypto]. Nothing here is backed up or moved to another phone (see data_extraction_rules).
+ * and never leaves it, see [KeystoreCrypto]. On the phone all of it is kept twice ([TwicePrefs]). Nothing here is backed up or moved to another phone (see data_extraction_rules).
  */
 class RouterStore(
     private val sp: SharedPreferences,
@@ -35,6 +37,7 @@ class RouterStore(
     private val sealing: () -> Boolean,
 ) {
     private val texts = SavedTexts(box, lock)
+    private val twice = sp as? TwicePrefs
 
     // Before the list below is read: that sets it.
     private var damagedList = false
@@ -44,14 +47,39 @@ class RouterStore(
     private val _routers = MutableStateFlow(load().also(CleartextPolicy::syncSaved))
     val routers: StateFlow<List<Router>> = _routers.asStateFlow()
 
-    private val _activeId = MutableStateFlow(sp.getString(KEY_ACTIVE, null)?.takeIf { id -> _routers.value.any { it.id == id } }
-        ?: _routers.value.firstOrNull()?.id)
+    private val _activeId = MutableStateFlow(savedActive())
     val activeId: StateFlow<String?> = _activeId.asStateFlow()
 
     /** There is a saved list of routers, but it can't be read. It is put aside, never written over. */
     val damaged: Boolean get() = damagedList
 
-    private fun load(): List<Router> = try {
+    private fun savedActive() = sp.getString(KEY_ACTIVE, null)?.takeIf { id -> _routers.value.any { it.id == id } }
+        ?: _routers.value.firstOrNull()?.id
+
+    /** Neither of the two files could be read. [readAgain] may help. */
+    val unread: Boolean get() = twice?.unreadable == true
+
+    /** Looks at both files again. True when the routers are back. */
+    @Synchronized
+    fun readAgain(): Boolean {
+        if (!unread || twice?.reload() != true) return false
+        damagedList = false
+        _routers.value = load().also(CleartextPolicy::syncSaved)
+        _activeId.value = savedActive()
+        return true
+    }
+
+    /** Before the first router after [unread] is saved: the old files are put aside, or nothing is saved. */
+    private fun makeRoom() {
+        if (!unread || readAgain()) return
+        if (twice?.startNew() != true) throw IOException("the old list can't be put aside")
+        damagedList = false
+    }
+
+    private fun load(): List<Router> = if (unread) {
+        damagedList = true
+        emptyList()
+    } else try {
         sp.getString(KEY_ROUTERS, null)?.let { json.decodeFromString(listSerializer, it) } ?: emptyList()
     } catch (_: Exception) {
         damagedList = true
@@ -66,6 +94,7 @@ class RouterStore(
 
     @Synchronized
     fun save(router: Router) {
+        makeRoom()
         val list = _routers.value.filterNot { it.id == router.id } + router
         val sorted = list.sortedBy { s -> _routers.value.indexOfFirst { it.id == s.id }.let { if (it < 0) Int.MAX_VALUE else it } }
         sp.edit().keepDamaged().putString(KEY_ROUTERS, json.encodeToString(listSerializer, sorted)).apply()
@@ -118,6 +147,7 @@ class RouterStore(
     /** Saves a login. What [s] says it couldn't open stays as it was saved. Throws when it can't be saved; nothing changed then. */
     @Synchronized
     fun saveSecrets(id: String, s: RouterSecrets) {
+        makeRoom()
         val e = sp.edit()
         fun put(what: String, plain: String) {
             if (plain.isEmpty() && what in s.unreadable) return

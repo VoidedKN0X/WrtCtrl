@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -14,11 +13,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.io.File
 
 /** App-wide preferences (not per router). Router settings and secrets live elsewhere, encrypted. */
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "wrtctrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "wrtctrl")
 
 enum class ThemeChoice(@StringRes val label: Int) {
     SYSTEM(R.string.theme_system),
@@ -69,12 +70,25 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val lockTimeout = stringPreferencesKey("lock_timeout")
     }
 
-    val settings: StateFlow<AppSettings> = context.appDataStore.data
-        .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+    /**
+     * The settings file, for the background checks' settings too. While it can't be read: hidden in screenshots and recent
+     * apps, "Confirm changes" on, and no background checks or push.
+     */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/wrtctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+        it[K.lockChanges] = true
+    }
 
-    /** The stored settings as they're read and changed, without [settings]' placeholder defaults at start-up. */
-    val stored: Flow<AppSettings> = context.appDataStore.data.map { it.toSettings() }
+    val settings: StateFlow<AppSettings> = safe.dataOrCautious
+        .map { it.toSettings() }
+        .stateIn(scope, SharingStarted.Eagerly, safe.cautious.toSettings())
+
+    /** The settings as they're read and changed, and whether they are the saved ones: not while those can't be read. */
+    val stored: Flow<Pair<AppSettings, Boolean>> = safe.dataOrCautious.map { it.toSettings() to (it !== safe.cautious) }
+
+    /** The saved settings, or null while they can't be read. */
+    suspend fun saved(): AppSettings? = stored.first().let { (s, real) -> s.takeIf { real } }
 
     private fun Preferences.toSettings() = AppSettings(
         theme = enumOr(this[K.theme], ThemeChoice.SYSTEM),
@@ -88,8 +102,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         lockTimeout = enumOr(this[K.lockTimeout], LockTimeout.IMMEDIATELY),
     )
 
+    /** Throws an IOException, with nothing changed, when that isn't possible. */
     suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.appDataStore.edit { p ->
+        safe.edit { p ->
             val s = transform(p.toSettings())
             p[K.theme] = s.theme.name
             p[K.dynamic] = s.dynamicColor

@@ -218,6 +218,14 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
                         // An empty list because the saved one can't be read is not the same as no routers.
                         if (c.routerStore.damaged) {
                             Text(stringResource(R.string.routers_damaged), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Error)
+                            if (c.routerStore.unread) {
+                                androidx.compose.material3.TextButton(onClick = {
+                                    scope.launch {
+                                        val back = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.routerStore.readAgain() }
+                                        if (!back) android.widget.Toast.makeText(context, R.string.settings_unreadable_failed, android.widget.Toast.LENGTH_LONG).show()
+                                    }
+                                }) { Text(stringResource(R.string.settings_unreadable_try_again)) }
+                            }
                             Spacer(Modifier.height(8.dp))
                         }
                         Text(stringResource(R.string.setup_intro), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)

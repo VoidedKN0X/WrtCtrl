@@ -139,10 +139,11 @@ object AppLock {
             container = c
             WriteGuard.check = { checkWrite() }
             c.appScope.launch {
-                c.settings.stored.collect { s ->
+                c.settings.stored.collect { (s, real) ->
                     lockTimeoutMs = s.lockTimeout.millis
                     lockChanges = s.lockChanges
-                    oldLock = s.lockOnOpen || s.lockChanges
+                    // Only from settings that could be read: the careful ones say nothing about an old lock.
+                    oldLock = real && (s.lockOnOpen || s.lockChanges)
                     if (!settingsLoaded) {
                         settingsLoaded = true
                         _state.value = if (configured(c)) State.LOCKED else State.UNLOCKED

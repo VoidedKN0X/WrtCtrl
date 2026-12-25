@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import androidx.work.WorkManager
 import okhttp3.OkHttpClient
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** Manual dependency container; one per process. */
@@ -75,7 +76,7 @@ class AppContainer(val context: Context) {
     /** Every configuration change goes through here: uci apply with rollback, then confirm. */
     val changes = Changes()
 
-    val notifySettings = NotifySettingsRepository(context, appScope)
+    val notifySettings = NotifySettingsRepository(settings.safe, appScope)
 
     /** Removes a router and everything WrtCtrl keeps about it on the phone. */
     fun removeRouter(id: String) {
@@ -95,11 +96,14 @@ class AppContainer(val context: Context) {
             // The PIN counts from here on; what fails now is done at the next unlock.
             runCatching { routerStore.resealAll(sealing()) }
         }
-        settings.update { it.copy(lockOnOpen = false) }
+        // Only the old lock's switch, which no longer counts once there is a PIN: the PIN is on, whether this is saved or not.
+        runCatching { settings.update { it.copy(lockOnOpen = false) } }
     }
 
     /** Turns the app lock off (after the PIN was confirmed): logins go back to Keystore-only encryption. */
     suspend fun disableLock() {
+        // Without its settings nothing changes: "Confirm changes" would stay on in them, and look like the old lock.
+        settings.saved() ?: throw IOException("the settings can't be read")
         withContext(Dispatchers.Default) { routerStore.resealAll(false) }
         settings.update { it.copy(lockOnOpen = false, lockChanges = false) }
         vault.disable()
