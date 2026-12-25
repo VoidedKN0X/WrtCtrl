@@ -78,13 +78,13 @@ class AppContainer(val context: Context) {
 
     val notifySettings = NotifySettingsRepository(settings.safe, appScope)
 
-    /** Removes a router and everything WrtCtrl keeps about it on the phone. False when that can't be saved: it is still there. */
-    suspend fun removeRouter(id: String): Boolean = withContext(Dispatchers.IO) {
-        if (runCatching { sessions.remove(id) }.isFailure) return@withContext false
+    /** Removes a router and everything WrtCtrl keeps about it on the phone. What to say about it, with the router's name, or null. */
+    suspend fun removeRouter(id: String): Int? = withContext(Dispatchers.IO) {
+        val all = runCatching { sessions.remove(id) }.getOrNull() ?: return@withContext R.string.remove_not_saved
         CheckStore.forget(context, id)
         ClientNotes.forget(context, id)
         Notifier.cancelRouter(context, id)
-        true
+        if (all) null else R.string.remove_aside_left
     }
 
     /** Turns the app lock on with [pin]. [backgroundChecks]: keep notifications working while locked. */

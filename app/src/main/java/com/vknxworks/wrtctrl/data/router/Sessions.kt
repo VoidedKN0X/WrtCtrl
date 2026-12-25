@@ -161,7 +161,8 @@ class Sessions(
 
     fun switchTo(id: String) = store.setActive(id)
 
-    fun remove(id: String) = store.remove(id)
+    /** See [RouterStore.remove]. */
+    fun remove(id: String): Boolean = store.remove(id)
 
     fun setReadOnly(id: String, readOnly: Boolean) = store.update(id) { it.copy(readOnly = readOnly) }
 }

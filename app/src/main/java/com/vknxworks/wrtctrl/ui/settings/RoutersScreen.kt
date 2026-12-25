@@ -117,7 +117,7 @@ fun RoutersScreen() {
                 TextButton(onClick = {
                     removing = null
                     c.appScope.launch(Dispatchers.Main) {
-                        if (!c.removeRouter(router.id)) Toast.makeText(context, context.getString(R.string.remove_not_saved, router.name), Toast.LENGTH_LONG).show()
+                        c.removeRouter(router.id)?.let { Toast.makeText(context, context.getString(it, router.name), Toast.LENGTH_LONG).show() }
                     }
                 }) { Text(stringResource(R.string.remove), color = CtrlColors.Error) }
             },
