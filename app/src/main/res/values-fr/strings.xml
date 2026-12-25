@@ -878,7 +878,7 @@
     <string name="setup_not_saved">L\'identifiant fonctionne, mais le stockage sécurisé du téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
     <string name="routers_damaged">La liste des routeurs enregistrée sur ce téléphone est illisible : elle est endommagée ou a été écrite par une version plus récente de WrtCtrl. Elle reste enregistrée si vous ajoutez des routeurs ici. Si vous avez installé une ancienne version, mettez d\'abord WrtCtrl à jour.</string>
     <string name="lock_background_failed">Impossible de modifier ce réglage pour l\'instant. Réessayez.</string>
-    <string name="error_no_answer">%1$s n\'a pas répondu, on ne sait donc pas si cela a été fait. Vérifiez-le avant de réessayer.</string>
+    <string name="error_no_answer">On ne sait pas si cela a été fait : %1$s n\'a pas répondu. Vérifiez-le avant de réessayer.</string>
     <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
     <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
     <string name="settings_unreadable_try_again">Réessayer</string>

@@ -909,7 +909,7 @@
     <string name="setup_not_saved">The login works, but the phone\'s secure storage couldn\'t save it. Nothing was changed. Try again, or restart the phone first.</string>
     <string name="routers_damaged">The list of routers saved on this phone can\'t be read: it is damaged, or was written by a newer version of WrtCtrl. It stays saved when you add routers here. If you installed an older version, update WrtCtrl first.</string>
     <string name="lock_background_failed">Couldn\'t change this now. Try again.</string>
-    <string name="error_no_answer">%1$s gave no answer, so it isn\'t known whether this was done. Check that before you try again.</string>
+    <string name="error_no_answer">It isn\'t known whether this was done: %1$s gave no answer. Check that before you try again.</string>
     <string name="settings_unreadable">Your settings can\'t be read</string>
     <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
     <string name="settings_unreadable_try_again">Try again</string>
