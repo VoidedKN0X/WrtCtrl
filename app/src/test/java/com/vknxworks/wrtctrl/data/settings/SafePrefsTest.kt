@@ -3,6 +3,7 @@ package com.vknxworks.wrtctrl.data.settings
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.io.File
 import java.io.IOException
@@ -33,6 +34,12 @@ class SafePrefsTest {
 
     @After fun clean() { dir.deleteRecursively() }
 
+    /** The good file is there again, in one step as DataStore does it: a reader never finds it half written. */
+    private fun back(whole: ByteArray) {
+        val tmp = File(dir, "back").apply { writeBytes(whole) }
+        assertTrue(tmp.renameTo(file))
+    }
+
     private fun asides() = dir.list()!!.filter { "unreadable" in it }.sorted()
 
     /** One start of the app. */
@@ -40,7 +47,7 @@ class SafePrefsTest {
         val job = Job()
         val scope = CoroutineScope(Dispatchers.IO + job)
         try {
-            withTimeout(20_000) { scope.block(SafePrefs(PreferenceDataStoreFactory.create(scope = scope) { file }, file) { it[hide] = true }) }
+            withTimeout(20_000) { scope.block(SafePrefs(PreferenceDataStoreFactory.create(scope = scope) { file }, file, { p -> p[theme] != "{half" }) { it[hide] = true }) }
         } finally {
             job.cancelAndJoin()
         }
@@ -97,7 +104,7 @@ class SafePrefsTest {
         val shown = s.dataOrCautious.stateIn(this)
         assertEquals(true, shown.value[hide])
         val waits = async { s.data.first() }
-        file.writeBytes(whole)
+        back(whole)
         assertTrue(s.tryAgain())
         assertEquals("MINE", shown.first { it[hide] == false }[theme])
         assertEquals("MINE", waits.await()[theme])
@@ -121,7 +128,7 @@ class SafePrefsTest {
 
     @Test fun startingOverNeverSetsGoodSettingsAside() = damaged { s, whole, _ ->
         s.dataOrCautious.first()
-        file.writeBytes(whole)
+        back(whole)
         s.startOver()
         assertEquals("MINE", s.data.first()[theme])
         assertEquals(emptyList<String>(), asides())
@@ -138,6 +145,66 @@ class SafePrefsTest {
             assertEquals(List(20) { "MINE" }, readers.map { it.await() })
             assertFalse(s.unreadable.value || s.notice.value)
         }
+    }
+
+    /** The file opens, but the text the app keeps in it doesn't. */
+    private fun unusable(block: suspend CoroutineScope.(SafePrefs, bad: ByteArray) -> Unit) {
+        dir.listFiles()!!.forEach { it.delete() }
+        runBlocking {
+            val job = Job()
+            PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + job)) { file }.edit { it[theme] = "{half"; it[hide] = false }
+            job.cancelAndJoin()
+        }
+        start { s -> block(s, file.readBytes()) }
+    }
+
+    @Test fun whatCannotBeUsedIsUnreadableToo() = unusable { s, bad ->
+        val now = s.dataOrCautious.first()
+        assertEquals(true, now[hide])
+        assertNull(now[theme])
+        assertTrue(s.unreadable.value && s.notice.value)
+        refused { s.edit { it[theme] = "DARK" } }
+        assertFalse(s.tryAgain())
+        assertArrayEquals(bad, file.readBytes())
+        assertEquals(emptyList<String>(), asides())
+    }
+
+    @Test fun whatCannotBeUsedIsKeptWhenStartingOver() {
+        unusable { s, bad ->
+            val shown = s.dataOrCautious.stateIn(this)
+            s.startOver()
+            assertFalse(s.unreadable.value)
+            assertArrayEquals(bad, File(dir, asides().single()).readBytes())
+            withTimeout(5_000) { shown.first { it[hide] == null } }
+            s.edit { it[theme] = "DARK" }
+        }
+        start { s ->
+            assertEquals("DARK", s.data.first()[theme])
+            assertNull(s.data.first()[hide])
+            s.wipe()
+            assertEquals(emptyList<String>(), asides())
+        }
+    }
+
+    @Test fun whatCannotBeUsedStaysWhenItCannotBeSetAside() = unusable { s, bad ->
+        s.dataOrCautious.first()
+        dir.setWritable(false)
+        try {
+            assertTrue(runCatching { s.startOver() }.exceptionOrNull() is IOException)
+        } finally {
+            dir.setWritable(true)
+        }
+        assertArrayEquals(bad, file.readBytes())
+        assertTrue(s.unreadable.value)
+        assertEquals(emptyList<String>(), asides())
+    }
+
+    @Test fun whatCouldNotBeUsedIsNotSaved() = start { s ->
+        s.edit { it[theme] = "DARK" }
+        val e = runCatching { s.edit { it[theme] = "{half" } }.exceptionOrNull()
+        assertTrue(e is IOException && e !is SettingsUnreadableException)
+        assertEquals("DARK", s.data.first()[theme])
+        assertFalse(s.unreadable.value || s.notice.value)
     }
 
     @Test fun aSecondDamagedFileGetsANameOfItsOwn() {

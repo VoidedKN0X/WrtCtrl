@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -40,6 +41,8 @@ import com.vknxworks.wrtctrl.ui.nav.EditRouterRoute
 import com.vknxworks.wrtctrl.ui.nav.LocalNavigator
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
 import com.vknxworks.wrtctrl.ui.theme.Health
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /** One line about a router: who signs in, which OpenWrt, and whether the connection is encrypted. */
 @Composable
@@ -57,7 +60,8 @@ fun routerSummary(router: Router): String = listOfNotNull(
 /** All saved routers: switch between them, change one, set read-only mode, or remove one. */
 @Composable
 fun RoutersScreen() {
-    val c = LocalContext.current.container
+    val context = LocalContext.current
+    val c = context.container
     val nav = LocalNavigator.current
     val routers by c.sessions.routers.collectAsStateWithLifecycle()
     val active by c.sessions.active.collectAsStateWithLifecycle()
@@ -112,7 +116,9 @@ fun RoutersScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     removing = null
-                    c.removeRouter(router.id)
+                    c.appScope.launch(Dispatchers.Main) {
+                        if (!c.removeRouter(router.id)) Toast.makeText(context, context.getString(R.string.remove_not_saved, router.name), Toast.LENGTH_LONG).show()
+                    }
                 }) { Text(stringResource(R.string.remove), color = CtrlColors.Error) }
             },
             dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },

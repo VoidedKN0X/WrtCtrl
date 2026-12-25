@@ -168,9 +168,31 @@ class RouterStoreTest {
         assertEquals(listOf("Home", "New"), start().routers.value.map { it.name })
         assertEquals("secret", start().secrets("a").password)
     }
+
+    /** A full phone: it is still there, now and at the next start, and isn't deleted by a later save either. */
+    @Test fun removingThatCouldNotBeSavedChangesNothing() {
+        start()
+        val prefs = FakePrefs(map)
+        val s = RouterStore(TwicePrefs(prefs, xml, copy, null) { it.run() }, box, lock) { seal }
+        val inTheWay = File(copy.path + ".tmp/x").apply { parentFile!!.mkdirs(); writeText("x") }
+        prefs.full = true
+        assertTrue(runCatching { s.remove("a") }.isFailure)
+        assertEquals("secret", s.secrets("a").password)
+        prefs.full = false
+        inTheWay.parentFile!!.deleteRecursively()
+        s.setActive("a")
+        for (it in listOf(s, start())) {
+            assertEquals("a", it.routers.value.single().id)
+            assertEquals("secret", it.secrets("a").password)
+        }
+        s.remove("a")
+        assertTrue(start().routers.value.isEmpty())
+        assertEquals("", start().secrets("a").password)
+    }
 }
 
 private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPreferences {
+    var full = false
     override fun getAll() = map.toMap()
     override fun getString(k: String, d: String?) = map[k] as String? ?: d
     @Suppress("UNCHECKED_CAST")
@@ -193,7 +215,7 @@ private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPrefe
         override fun putBoolean(k: String, v: Boolean) = put(k, v)
         override fun remove(k: String) = apply { next.remove(k) }
         override fun clear() = apply { next.clear() }
-        override fun commit(): Boolean { map.clear(); map.putAll(next); return true }
+        override fun commit(): Boolean { if (!full) { map.clear(); map.putAll(next) }; return !full }
         override fun apply() { commit() }
     }
 }

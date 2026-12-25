@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -50,6 +51,8 @@ import kotlinx.coroutines.withContext
  *   doesn't go there either: without a PIN nobody would get in;
  * - accounts or servers in the same file: [cautious] looks like "signed out", so look at [unreadable] before the sign-in
  *   page is shown or anything is cleaned up;
+ * - [unreadable] turns false just before the real settings arrive. Whoever acts on "these are the user's own" (cancels a job,
+ *   connects, fills a field) looks at the settings themselves: `dataOrCautious.first() !== cautious`;
  * - a change starts from what [edit] hands over, never from the settings on the screen: those may be the cautious ones.
  *
  * A file that is gone altogether is a first start: that can't be told apart here. [MARK] is one of the keys, for whoever
@@ -61,6 +64,11 @@ class SafePrefs(
     private val store: DataStore<Preferences>,
     /** The file of [store]: `files/datastore/<name>.preferences_pb`. */
     private val file: File,
+    /**
+     * For an app that keeps a text of its own in the file (JSON): whether it can be used. If not, the file can't be read.
+     * True when that text isn't there: that is how it starts. Asked at every read, so quick, and it doesn't throw.
+     */
+    private val usable: (Preferences) -> Boolean = { true },
     /** What counts while the file can't be read, on top of the defaults. */
     protect: (MutablePreferences) -> Unit,
 ) {
@@ -93,7 +101,7 @@ class SafePrefs(
         emitAll(
             flow {
                 failWhenEmpty()
-                emitAll(store.data)
+                emitAll(store.data.onEach(::failWhenUnusable))
             }.onStart { seen = tries.value }.onEach {
                 again = false
                 late = 0
@@ -123,6 +131,10 @@ class SafePrefs(
         if (!wasRead && file.exists() && file.length() == 0L) throw CorruptionException("${file.name} is empty")
     }
 
+    private fun failWhenUnusable(saved: Preferences) {
+        if (!usable(saved)) throw CorruptionException("what is in ${file.name} can't be used")
+    }
+
     private fun good() {
         wasRead = true
         _unreadable.value = false
@@ -140,7 +152,10 @@ class SafePrefs(
             withContext(Dispatchers.IO) { failWhenEmpty() }
             // Reads first when nothing did yet, and leaves a file that can't be read as it is.
             store.edit {
+                failWhenUnusable(it)
                 change(it)
+                // Never saves what it would refuse to read; not a file that can't be read, so nothing to ask.
+                if (!usable(it)) throw IOException("what would be in ${file.name} can't be used")
                 if (it.asMap().isEmpty()) it[MARK] = 1
             }
             good()
@@ -167,7 +182,7 @@ class SafePrefs(
     private suspend fun canRead(): Boolean = withContext(Dispatchers.IO) {
         try {
             failWhenEmpty()
-            store.data.first()
+            failWhenUnusable(store.data.first())
             true
         } catch (e: IOException) {
             false
@@ -182,8 +197,32 @@ class SafePrefs(
         if (!tryAgain()) {
             // Good settings are never set aside, also when a reader found them just now.
             if (wasRead) throw IOException("${file.name} was read")
-            withContext(Dispatchers.IO) { if (file.exists() && !file.renameTo(aside())) throw IOException("can't put ${file.name} aside") }
+            withContext(Dispatchers.IO) { if (opens()) emptyWithCopy() else if (file.exists() && !file.renameTo(aside())) throw IOException("can't put ${file.name} aside") }
             if (!tryAgain()) throw IOException("no new ${file.name}")
+        }
+    }
+
+    /** The file itself can be read, only what is in it is no use: DataStore has it in memory then, so moving it isn't enough. */
+    private suspend fun opens(): Boolean = try {
+        failWhenEmpty()
+        file.exists() && !usable(store.data.first())
+    } catch (e: IOException) {
+        false
+    }
+
+    /** Sets a copy aside, and only then takes the settings away. */
+    private suspend fun emptyWithCopy() {
+        val copy = aside()
+        try {
+            file.copyTo(copy)
+            FileOutputStream(copy, true).use { it.fd.sync() }
+            store.edit {
+                it.clear()
+                it[MARK] = 1
+            }
+        } catch (e: IOException) {
+            copy.delete()
+            throw e
         }
     }
 

@@ -168,6 +168,7 @@
     <string name="remove_router">Remove router</string>
     <string name="remove_router_title">Remove %1$s?</string>
     <string name="remove_router_body">WrtCtrl forgets this router and deletes its saved password from the phone. Nothing changes on the router itself.</string>
+    <string name="remove_not_saved">%1$s couldn\'t be removed: this phone couldn\'t save that. Nothing was changed. Check whether the storage is full.</string>
     <string name="remove">Remove</string>
     <string name="switch_to">Use this router</string>
     <string name="active_router">In use</string>

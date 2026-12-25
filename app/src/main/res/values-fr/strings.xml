@@ -159,6 +159,7 @@
     <string name="remove_router">Supprimer le routeur</string>
     <string name="remove_router_title">Supprimer %1$s ?</string>
     <string name="remove_router_body">WrtCtrl oublie ce routeur et supprime son mot de passe enregistré du téléphone. Rien ne change sur le routeur lui-même.</string>
+    <string name="remove_not_saved">%1$s n\'a pas pu être supprimé : ce téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Vérifiez si le stockage est plein.</string>
     <string name="remove">Supprimer</string>
     <string name="switch_to">Utiliser ce routeur</string>
     <string name="active_router">Utilisé</string>

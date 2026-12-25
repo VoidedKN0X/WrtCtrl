@@ -159,6 +159,7 @@
     <string name="remove_router">Router entfernen</string>
     <string name="remove_router_title">%1$s entfernen?</string>
     <string name="remove_router_body">WrtCtrl vergisst diesen Router und löscht sein gespeichertes Passwort vom Handy. Am Router selbst ändert sich nichts.</string>
+    <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
     <string name="remove">Entfernen</string>
     <string name="switch_to">Diesen Router verwenden</string>
     <string name="active_router">In Verwendung</string>

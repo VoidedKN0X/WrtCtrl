@@ -160,6 +160,7 @@
     <string name="remove_router">Router verwijderen</string>
     <string name="remove_router_title">%1$s verwijderen?</string>
     <string name="remove_router_body">WrtCtrl vergeet deze router en wist het opgeslagen wachtwoord van de telefoon. Aan de router zelf verandert niets.</string>
+    <string name="remove_not_saved">%1$s kon niet verwijderd worden: deze telefoon kon dat niet opslaan. Er is niets veranderd. Kijk of de opslag vol is.</string>
     <string name="remove">Verwijderen</string>
     <string name="switch_to">Deze router gebruiken</string>
     <string name="active_router">In gebruik</string>

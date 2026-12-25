@@ -78,12 +78,13 @@ class AppContainer(val context: Context) {
 
     val notifySettings = NotifySettingsRepository(settings.safe, appScope)
 
-    /** Removes a router and everything WrtCtrl keeps about it on the phone. */
-    fun removeRouter(id: String) {
-        sessions.remove(id)
+    /** Removes a router and everything WrtCtrl keeps about it on the phone. False when that can't be saved: it is still there. */
+    suspend fun removeRouter(id: String): Boolean = withContext(Dispatchers.IO) {
+        if (runCatching { sessions.remove(id) }.isFailure) return@withContext false
         CheckStore.forget(context, id)
         ClientNotes.forget(context, id)
         Notifier.cancelRouter(context, id)
+        true
     }
 
     /** Turns the app lock on with [pin]. [backgroundChecks]: keep notifications working while locked. */
@@ -149,7 +150,8 @@ class AppContainer(val context: Context) {
 
     private suspend fun runReset() {
         // The push address stops working before it's forgotten here.
-        vault.startReset(LockReset.ERASE)
+        // Can't be written down (a full phone): nothing is touched, and the lock stays on.
+        if (runCatching { vault.startReset(LockReset.ERASE) }.isFailure) return LockReset.tellFailed(context)
         runCatching { com.vknxworks.wrtctrl.data.notify.Push.unregister(context) }
         val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("WrtCtrl erases everything") }
         if (!ok) LockReset.tellFailed(context)

@@ -108,14 +108,25 @@ class RouterStore(
         save(transform(current))
     }
 
+    /** Throws when that can't be saved; the router and its login are still there then. */
     @Synchronized
     fun remove(id: String) {
         val list = _routers.value.filterNot { it.id == id }
-        sp.edit()
+        val before = sp.all.filterKeys { it == KEY_ROUTERS || it.startsWith(secretKey(id, "")) }
+        val edit = sp.edit()
             .putString(KEY_ROUTERS, json.encodeToString(listSerializer, list))
             .remove(secretKey(id, "password")).remove(secretKey(id, "session"))
             .remove(secretKey(id, "session_at")).remove(secretKey(id, "session_timeout"))
-            .apply()
+        if (!edit.commit()) {
+            // Preferences keep a save that failed in memory, and the next one that works would write it after all.
+            val back = sp.edit()
+            for ((k, v) in before) when (v) {
+                is String -> back.putString(k, v)
+                is Long -> back.putLong(k, v)
+            }
+            back.apply()
+            throw IOException("not saved")
+        }
         CleartextPolicy.syncSaved(list)
         _routers.value = list
         if (_activeId.value == id) setActive(list.firstOrNull()?.id)
@@ -177,10 +188,11 @@ class RouterStore(
         if (changed) check(e.commit()) { "not saved" }
     }
 
-    /** Deletes every router and its secrets ("Forgot PIN?"). */
+    /** Deletes every router and its secrets ("Forgot PIN?"). Throws when something is left. */
     @Synchronized
     fun removeAll() {
-        sp.edit().clear().commit()
+        check(if (twice != null) twice.forget() else sp.edit().clear().commit()) { "not everything could be deleted" }
+        damagedList = false
         CleartextPolicy.syncSaved(emptyList())
         _routers.value = emptyList()
         _activeId.value = null
