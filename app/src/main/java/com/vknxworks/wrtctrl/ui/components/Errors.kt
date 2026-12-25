@@ -8,6 +8,7 @@ import com.vknxworks.wrtctrl.data.api.RouterError
 fun errorMessage(context: Context, e: Throwable, host: String): String {
     val base = when (e) {
         is RouterError.Unreachable -> context.getString(R.string.error_unreachable, host)
+        is RouterError.NoAnswer -> context.getString(R.string.error_no_answer, host)
         is RouterError.UntrustedCertificate -> context.getString(R.string.error_untrusted_cert, host)
         is RouterError.PinMismatch -> context.getString(R.string.error_pin_mismatch, host)
         is RouterError.LoginLost -> context.getString(if (e.busy) R.string.error_login_busy else R.string.error_login_lost, host)

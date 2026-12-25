@@ -16,6 +16,9 @@ sealed class RouterError(val detail: String? = null, cause: Throwable? = null) :
     /** No route, DNS failure, refused or timed out. */
     class Unreachable(cause: Throwable?) : RouterError(cause?.message, cause)
 
+    /** A change went out and no answer came back: it may have been carried out. */
+    class NoAnswer(cause: Throwable?) : RouterError(cause?.message, cause)
+
     /** The certificate isn't trusted by the phone and hasn't been pinned. */
     class UntrustedCertificate(cause: Throwable?) : RouterError(cause?.message, cause)
 

@@ -875,4 +875,5 @@
     <string name="setup_not_saved">Die Anmeldung funktioniert, aber der sichere Speicher des Telefons konnte sie nicht speichern. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
     <string name="routers_damaged">Die auf diesem Telefon gespeicherte Routerliste kann nicht gelesen werden: Sie ist beschädigt oder stammt von einer neueren Version von WrtCtrl. Sie bleibt gespeichert, wenn du hier Router hinzufügst. Falls du eine ältere Version installiert hast, aktualisiere zuerst WrtCtrl.</string>
     <string name="lock_background_failed">Das konnte gerade nicht geändert werden. Versuche es erneut.</string>
+    <string name="error_no_answer">%1$s hat nicht geantwortet, daher ist nicht bekannt, ob das ausgeführt wurde. Prüfe das, bevor du es erneut versuchst.</string>
 </resources>

@@ -876,4 +876,5 @@
     <string name="setup_not_saved">De login werkt, maar de beveiligde opslag van de telefoon kon hem niet bewaren. Er is niets veranderd. Probeer het opnieuw of start eerst de telefoon opnieuw.</string>
     <string name="routers_damaged">De lijst met routers op deze telefoon kan niet worden gelezen: hij is beschadigd of geschreven door een nieuwere versie van WrtCtrl. Hij blijft bewaard als je hier routers toevoegt. Heb je een oudere versie geïnstalleerd, werk WrtCtrl dan eerst bij.</string>
     <string name="lock_background_failed">Dit kon nu niet worden gewijzigd. Probeer het opnieuw.</string>
+    <string name="error_no_answer">%1$s gaf geen antwoord, dus het is niet bekend of dit gebeurd is. Controleer dat voor je het opnieuw probeert.</string>
 </resources>

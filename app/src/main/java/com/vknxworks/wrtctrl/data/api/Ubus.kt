@@ -219,13 +219,13 @@ class UbusClient(
         if (secrets.session.isBlank()) signIn(stale = "")
         val sid = secrets.session
         return try {
-            rawCall(http, endpoint, sid, obj, method, args)
+            rawCall(http, endpoint, sid, obj, method, args, write)
         } catch (e: AccessDenied) {
             // Usually an expired session: sign in again and try once more.
             signIn(stale = sid)
             if (acl?.canCall(obj, method) == false) throw RouterError.Forbidden("$obj.$method")
             try {
-                rawCall(http, endpoint, secrets.session, obj, method, args)
+                rawCall(http, endpoint, secrets.session, obj, method, args, write)
             } catch (e: AccessDenied) {
                 throw RouterError.Forbidden(e.message)
             }
@@ -352,6 +352,8 @@ class UbusClient(
             obj: String,
             method: String,
             args: JsonObject,
+            /** Changes something: goes out once, see [Once]. */
+            write: Boolean = false,
         ): JsonObject = withContext(Dispatchers.IO) {
             val body = buildJsonObject {
                 put("jsonrpc", "2.0")
@@ -364,15 +366,17 @@ class UbusClient(
                     add(args)
                 })
             }.toString()
+            val content = body.toRequestBody(JSON_TYPE)
+            val once = if (write) Once(content) else null
             val request = Request.Builder()
                 .url(endpoint)
-                .post(body.toRequestBody(JSON_TYPE))
+                .post(once ?: content)
                 .header("Accept", "application/json")
                 .build()
             val (code, text) = try {
                 http.newCall(request).execute().use { res -> res.code to (res.body?.string().orEmpty()) }
             } catch (e: IOException) {
-                throw RouterError.fromIo(e)
+                throw if (once?.sent == true) RouterError.NoAnswer(e) else RouterError.fromIo(e)
             }
             parse(code, text)
         }

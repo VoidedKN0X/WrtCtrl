@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **A change is sent once.** When the router had taken a change and the connection broke before its answer, WrtCtrl's network library sent it again by itself: a restart, a service, a package or a new rule could be done twice. Now it goes out once, and when no answer came WrtCtrl says that it isn't known whether it was done, instead of that the router can't be reached.
 - **A saved password or session is never lost because the phone's secure storage failed for a moment.** WrtCtrl wrote back what it couldn't read as empty, at an unlock or when it signed in again. Now the saved text stays exactly as it is until you enter the login again.
 - **When the phone can't open a saved login, WrtCtrl says so** and sends nothing to that router until you enter it again. The router stays in the list.
 - **A damaged list of routers is no longer thrown away.** WrtCtrl says that it can't be read and keeps it beside the new one.
