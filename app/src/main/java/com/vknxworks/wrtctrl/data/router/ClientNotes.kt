@@ -69,7 +69,8 @@ object ClientNotes {
             val text = store.read(routerId)
             mark(routerId, text == null)
             if (text == null) return false
-            val map = runCatching { json.decodeFromString(ser, text) }.getOrDefault(emptyMap()).toMutableMap()
+            // Opened, but not understood: left as it is.
+            val map = (runCatching { json.decodeFromString(ser, text) }.getOrNull() ?: return false).toMutableMap()
             if (note.nickname.isBlank() && note.note.isBlank()) map.remove(mac) else map[mac] = note
             return store.write(routerId, json.encodeToString(ser, map))
         }
