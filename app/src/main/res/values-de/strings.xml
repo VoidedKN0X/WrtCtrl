@@ -97,6 +97,7 @@
     <string name="pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
     <string name="pin_save_failed">PIN konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="pin_next">Weiter</string>
     <string name="pin_done">Fertig</string>
     <string name="pin_ok">OK</string>

@@ -17,6 +17,7 @@ import com.vknxworks.wrtctrl.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -104,10 +105,19 @@ class AppContainer(val context: Context) {
     /** Turns the app lock off (after the PIN was confirmed): logins go back to Keystore-only encryption. */
     suspend fun disableLock() {
         // Without its settings nothing changes: "Confirm changes" would stay on in them, and look like the old lock.
-        settings.saved() ?: throw IOException("the settings can't be read")
-        withContext(Dispatchers.Default) { routerStore.resealAll(false) }
-        settings.update { it.copy(lockOnOpen = false, lockChanges = false) }
-        vault.disable()
+        val was = settings.saved() ?: throw IOException("the settings can't be read")
+        try {
+            withContext(Dispatchers.Default) { routerStore.resealAll(false) }
+            settings.update { it.copy(lockOnOpen = false, lockChanges = false) }
+            vault.disable()
+        } catch (e: Exception) {
+            // Still on: sealed again at once, and "Confirm changes" as it was. What can't be saved now either is sealed at the next unlock.
+            withContext(NonCancellable + Dispatchers.Default) {
+                runCatching { routerStore.resealAll(sealing()) }
+                runCatching { settings.update { it.copy(lockOnOpen = was.lockOnOpen, lockChanges = was.lockChanges) } }
+            }
+            throw e
+        }
         lockPrefs.backgroundChecks = false
         sessions.setLocked(false)
     }

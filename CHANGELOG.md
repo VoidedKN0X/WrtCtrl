@@ -18,6 +18,7 @@ Not checked on a phone yet.
 - "Start empty" for names and notes never replaces an earlier set that was kept aside, and a set that can be opened again comes back by itself.
 - **Removing a router only counts when it is gone from this phone.** On a full phone it could come back later, with its password. Now WrtCtrl says that it couldn't be removed. Removing the last router also deletes damaged files that were kept aside, because its login may be in there.
 - **A damaged file can no longer turn the app lock off.** Android reads such a file as empty, and WrtCtrl then took it for "no PIN was ever set". The lock now has a second copy. If neither can be read, WrtCtrl stays locked and offers the reset with the phone's own screen lock.
+- **Turning the app lock off only counts once that's saved.** If it can't be saved, for example on a full phone, the lock stays on with the same PIN and says so. Before, its keys could be gone while the lock was still there, and no PIN would have opened it.
 - **Settings that can't be read are no longer taken for the standard ones.** WrtCtrl says so, keeps the file, and lets you try again or start over. Until then "Confirm changes", "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks pause.
 - **The list of routers and their logins is kept twice.** When neither copy can be read, WrtCtrl says so and can look again, and adding a router puts the damaged files aside instead of writing over them.
 - A save that fails halfway no longer costs the last good copy of the file.

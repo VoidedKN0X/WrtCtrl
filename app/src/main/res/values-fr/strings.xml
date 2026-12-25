@@ -97,6 +97,7 @@
     <string name="pin_too_easy">Trop facile à deviner. Essayez un code PIN moins évident.</string>
     <string name="pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
     <string name="pin_save_failed">Impossible d’enregistrer le code PIN. Réessayez.</string>
+    <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="pin_next">Suivant</string>
     <string name="pin_done">Terminé</string>
     <string name="pin_ok">OK</string>

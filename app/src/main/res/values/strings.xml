@@ -100,6 +100,7 @@
     <string name="pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="pin_mismatch">The PINs didn\'t match. Start again.</string>
     <string name="pin_save_failed">Couldn\'t save the PIN. Try again.</string>
+    <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="pin_next">Next</string>
     <string name="pin_done">Done</string>
     <string name="pin_ok">OK</string>

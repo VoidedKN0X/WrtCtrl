@@ -98,6 +98,7 @@
     <string name="pin_too_easy">Te makkelijk te raden. Probeer een minder voor de hand liggende pincode.</string>
     <string name="pin_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
     <string name="pin_save_failed">De pincode opslaan is niet gelukt. Probeer opnieuw.</string>
+    <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="pin_next">Volgende</string>
     <string name="pin_done">Klaar</string>
     <string name="pin_ok">OK</string>

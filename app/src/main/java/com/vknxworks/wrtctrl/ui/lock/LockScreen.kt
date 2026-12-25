@@ -622,7 +622,7 @@ private fun PinSetupScreen(
     val wrongText = stringResource(R.string.pin_wrong)
     val easyText = stringResource(R.string.pin_too_easy)
     val mismatchText = stringResource(R.string.pin_mismatch)
-    val failedText = stringResource(R.string.pin_save_failed)
+    val failedText = stringResource(if (verifyOnly) R.string.lock_off_failed else R.string.pin_save_failed)
 
     LaunchedEffect(lockout > 0) {
         while (lockout > 0) {
