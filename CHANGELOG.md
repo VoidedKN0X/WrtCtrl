@@ -18,6 +18,7 @@ Not checked on a phone yet.
 - **A sign-in can't stay locked when you turn the app lock off.** Each saved sign-in was read twice; if the phone's secure storage failed just at the second reading, it stayed encrypted with the lock that was going, and WrtCtrl would have asked you to sign in again. Found by reading the code, not seen on a phone.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+- The explanation under a switch in Settings is no longer cut off with large text.
 
 ## v1.15.3 (2026-12-26)
 

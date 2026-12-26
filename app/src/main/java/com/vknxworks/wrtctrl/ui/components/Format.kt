@@ -5,6 +5,7 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.text.format.DateUtils
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Binary units like the Proxmox web UI: 1.5 GiB, 512 MiB. */
@@ -55,4 +56,7 @@ fun formatCores(cores: Double): String =
  * [relativeTime] for the middle of a sentence. Android writes "Vor 13 Minuten" / "Il y a 13 minutes" with a capital,
  * which reads wrong after "Letzte Prüfung": the first letter goes to lower case there.
  */
-fun relativeTimeInline(epochMs: Long): String = relativeTime(epochMs).replaceFirstChar { it.lowercase() }
+fun relativeTimeInline(epochMs: Long): String = relativeTime(epochMs).let { said ->
+    // From a week on it is a date, and "Dec 14" keeps its capital.
+    if (abs(System.currentTimeMillis() - epochMs) >= DateUtils.WEEK_IN_MILLIS) said else said.replaceFirstChar { it.lowercase() }
+}
