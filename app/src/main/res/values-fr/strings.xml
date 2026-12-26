@@ -104,6 +104,8 @@
     <string name="pin_delete">Effacer</string>
     <string name="pin_legacy_body">Déverrouillez une dernière fois avec votre empreinte, votre visage ou le verrouillage de l’écran, puis choisissez un code PIN d’appli.</string>
     <string name="pin_legacy_prompt_subtitle">Confirmez votre identité pour choisir un code PIN d’appli</string>
+    <string name="lock_unsure_body">Vos réglages ne peuvent pas être lus, on ne sait donc pas si le verrouillage était activé. Déverrouillez une fois avec votre empreinte, votre visage ou le verrouillage de l\'écran.</string>
+    <string name="lock_unsure_prompt">Confirmez votre identité pour ouvrir WrtCtrl</string>
     <string name="pin_confirm_body">WrtCtrl va modifier quelque chose sur votre routeur. Saisissez le code PIN de l’appli ou utilisez votre empreinte.</string>
     <string name="tab_clients">Clients</string>
     <string name="tab_network">Réseau</string>
@@ -161,7 +163,7 @@
     <string name="remove_router_title">Supprimer %1$s ?</string>
     <string name="remove_router_body">WrtCtrl oublie ce routeur et supprime son mot de passe enregistré du téléphone. Rien ne change sur le routeur lui-même.</string>
     <string name="remove_not_saved">%1$s n\'a pas pu être supprimé : ce téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Vérifiez si le stockage est plein.</string>
-    <string name="remove_aside_left">%1$s a été supprimé. Un fichier endommagé qui peut contenir d\'anciennes connexions n\'a pas pu être supprimé. Il est encore sur ce téléphone, les connexions y sont chiffrées.</string>
+    <string name="remove_aside_left">%1$s supprimé, mais un fichier endommagé avec d\'anciens accès reste ici.</string>
     <string name="remove">Supprimer</string>
     <string name="switch_to">Utiliser ce routeur</string>
     <string name="active_router">Utilisé</string>

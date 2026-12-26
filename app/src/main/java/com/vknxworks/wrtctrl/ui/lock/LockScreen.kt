@@ -112,7 +112,7 @@ private fun PinOrLost(activity: FragmentActivity) {
     val c = LocalContext.current.container
     val vault = c.vault
     when {
-        AppLock.legacy -> LegacyLockedScreen(activity)
+        AppLock.legacy || AppLock.unsure -> LegacyLockedScreen(activity)
         AppLock.renewing -> PinSetupScreen(
             activity,
             title = stringResource(R.string.lock_renew_title),
@@ -224,7 +224,8 @@ private fun LegacyLockedScreen(activity: FragmentActivity) {
     LaunchedEffect(AppLock.lockCount, AppLock.returns) {
         // No screen lock or fingerprint on the phone any more: there's nothing to confirm with, and
         // anyone holding the phone could already open it, so go straight to choosing a PIN.
-        if (!AppLock.legacyAvailable(activity)) {
+        // When it isn't known whether the lock was on, only a phone without a screen lock opens without asking.
+        if (if (AppLock.unsure) !AppLock.screenLockSet(activity) else !AppLock.legacyAvailable(activity)) {
             AppLock.markUnlocked()
             return@LaunchedEffect
         }
@@ -242,7 +243,7 @@ private fun LegacyLockedScreen(activity: FragmentActivity) {
             CtrlSectionLabel(stringResource(R.string.signal_lock_label))
             Text(stringResource(R.string.signal_locked), style = LockedTitle, textAlign = TextAlign.Center)
             Text(
-                stringResource(R.string.pin_legacy_body),
+                stringResource(if (AppLock.unsure) R.string.lock_unsure_body else R.string.pin_legacy_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

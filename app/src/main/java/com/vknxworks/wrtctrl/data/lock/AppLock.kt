@@ -75,11 +75,14 @@ object AppLock {
     var confirm by mutableStateOf<CompletableDeferred<Boolean>?>(null)
         private set
 
-    /** The old app lock's settings (phone's screen lock) are on. */
-    private var oldLock by mutableStateOf(false)
+    /** The old app lock (the phone's screen lock). */
+    private val oldLock = OldLock { container?.vault?.enabled != false }
 
     /** Old app lock still on from before the PIN: confirm once with it, then choose a PIN. */
-    val legacy: Boolean get() = oldLock && container?.vault?.enabled == false
+    val legacy: Boolean get() = oldLock.legacy
+
+    /** The settings can't be read, so it isn't known whether the old lock was on: confirm once with it, and nothing after that. */
+    val unsure: Boolean get() = oldLock.unsure
 
     @Volatile private var container: AppContainer? = null
     @Volatile private var lockTimeoutMs = 0L
@@ -100,7 +103,7 @@ object AppLock {
     /** Set by an open form: keeps what was typed before locking hides it. */
     var saveBeforeLock: (() -> Unit)? = null
 
-    private fun configured(c: AppContainer) = c.vault.enabled || legacy
+    private fun configured(c: AppContainer) = c.vault.enabled || legacy || unsure
 
     private const val PROMPT_STALE_MS = 60_000L
 
@@ -142,8 +145,7 @@ object AppLock {
                 c.settings.stored.collect { (s, real) ->
                     lockTimeoutMs = s.lockTimeout.millis
                     lockChanges = s.lockChanges
-                    // Only from settings that could be read: the careful ones say nothing about an old lock.
-                    oldLock = real && (s.lockOnOpen || s.lockChanges)
+                    oldLock.settings(was = s.lockOnOpen || s.lockChanges, real = real)
                     if (!settingsLoaded) {
                         settingsLoaded = true
                         _state.value = if (configured(c)) State.LOCKED else State.UNLOCKED
@@ -251,6 +253,7 @@ object AppLock {
         renewing = false
         resetting = false
         lastConfirmAt = SystemClock.elapsedRealtime()
+        oldLock.opened()
         _state.value = State.UNLOCKED
     }
 
@@ -347,7 +350,7 @@ object AppLock {
         }
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(activity.getString(R.string.lock_prompt_title))
-            .setSubtitle(activity.getString(R.string.pin_legacy_prompt_subtitle))
+            .setSubtitle(activity.getString(if (unsure) R.string.lock_unsure_prompt else R.string.pin_legacy_prompt_subtitle))
             .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
             .setConfirmationRequired(false)
             .build()

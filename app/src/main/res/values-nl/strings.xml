@@ -105,6 +105,8 @@
     <string name="pin_delete">Wissen</string>
     <string name="pin_legacy_body">Ontgrendel nog één keer met je vingerafdruk, gezicht of schermvergrendeling en kies daarna een app-pincode.</string>
     <string name="pin_legacy_prompt_subtitle">Bevestig dat jij het bent om een app-pincode te kiezen</string>
+    <string name="lock_unsure_body">Je instellingen kunnen niet gelezen worden, dus het is niet bekend of de vergrendeling aan stond. Ontgrendel één keer met je vingerafdruk, gezicht of schermvergrendeling.</string>
+    <string name="lock_unsure_prompt">Bevestig dat jij het bent om WrtCtrl te openen</string>
     <string name="pin_confirm_body">WrtCtrl gaat iets aan je router veranderen. Voer je app-pincode in of gebruik je vingerafdruk.</string>
     <string name="tab_clients">Apparaten</string>
     <string name="tab_network">Netwerk</string>
@@ -162,7 +164,7 @@
     <string name="remove_router_title">%1$s verwijderen?</string>
     <string name="remove_router_body">WrtCtrl vergeet deze router en wist het opgeslagen wachtwoord van de telefoon. Aan de router zelf verandert niets.</string>
     <string name="remove_not_saved">%1$s kon niet verwijderd worden: deze telefoon kon dat niet opslaan. Er is niets veranderd. Kijk of de opslag vol is.</string>
-    <string name="remove_aside_left">%1$s is verwijderd. Een beschadigd bestand waar eerdere aanmeldingen in kunnen staan, kon niet gewist worden. Het staat nog op deze telefoon, met de aanmeldingen versleuteld.</string>
+    <string name="remove_aside_left">%1$s is weg, maar een beschadigd bestand met oude logins staat er nog.</string>
     <string name="remove">Verwijderen</string>
     <string name="switch_to">Deze router gebruiken</string>
     <string name="active_router">In gebruik</string>

@@ -104,6 +104,8 @@
     <string name="pin_delete">Löschen</string>
     <string name="pin_legacy_body">Entsperre ein letztes Mal mit Fingerabdruck, Gesicht oder Displaysperre und lege dann eine App-PIN fest.</string>
     <string name="pin_legacy_prompt_subtitle">Bestätige, dass du es bist, um eine App-PIN festzulegen</string>
+    <string name="lock_unsure_body">Deine Einstellungen können nicht gelesen werden, daher ist nicht bekannt, ob die Sperre an war. Entsperre einmal mit Fingerabdruck, Gesicht oder Displaysperre.</string>
+    <string name="lock_unsure_prompt">Bestätige, dass du es bist, um WrtCtrl zu öffnen</string>
     <string name="pin_confirm_body">WrtCtrl ändert gleich etwas an deinem Router. Gib deine App-PIN ein oder verwende deinen Fingerabdruck.</string>
     <string name="tab_clients">Clients</string>
     <string name="tab_network">Netzwerk</string>
@@ -161,7 +163,7 @@
     <string name="remove_router_title">%1$s entfernen?</string>
     <string name="remove_router_body">WrtCtrl vergisst diesen Router und löscht sein gespeichertes Passwort vom Handy. Am Router selbst ändert sich nichts.</string>
     <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
-    <string name="remove_aside_left">%1$s wurde entfernt. Eine beschädigte Datei, die frühere Anmeldungen enthalten kann, konnte nicht gelöscht werden. Sie ist noch auf diesem Telefon, die Anmeldungen darin sind verschlüsselt.</string>
+    <string name="remove_aside_left">%1$s ist entfernt, aber eine defekte Datei mit alten Logins ist noch da.</string>
     <string name="remove">Entfernen</string>
     <string name="switch_to">Diesen Router verwenden</string>
     <string name="active_router">In Verwendung</string>
