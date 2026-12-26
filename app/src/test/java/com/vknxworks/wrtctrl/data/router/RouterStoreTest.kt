@@ -207,6 +207,32 @@ class RouterStoreTest {
         assertEquals(0, asides())
     }
 
+    /** An earlier version could write the login of a removed router back: it goes at the next start, the others stay. */
+    @Test fun aLoginLeftBehindByARemovedOneIsDeleted() {
+        map["secret_gone_password"] = "new:left"
+        map["secret_gone_session_at"] = 7L
+        val mine = map.filterKeys { it.startsWith("secret_a_") }
+        store()
+        assertTrue(map.keys.none { it.startsWith("secret_gone_") })
+        assertEquals(mine, map.filterKeys { it.startsWith("secret_a_") })
+    }
+
+    /** Without a list that was really read nobody knows whose logins they are: nothing is deleted. */
+    @Test fun loginsStayWhenTheListWasNotRead() {
+        map["secret_gone_password"] = "new:left"
+        val whole = map.toMap()
+        map["routers"] = "not a list"
+        store()
+        assertTrue(map.keys.containsAll(whole.keys))
+        map.remove("routers")
+        store()
+        assertEquals(whole - "routers", map)
+        map["routers"] = "[]"
+        map["routers_unreadable_1"] = "not a list"
+        store()
+        assertTrue(map.keys.containsAll(whole.keys))
+    }
+
     /** An answer that was on the way when the router was removed must not bring its login back. */
     @Test fun aLateSessionOfARemovedRouterIsNotSaved() {
         val s = start()

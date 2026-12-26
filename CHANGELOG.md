@@ -4,6 +4,14 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.15.4 (2026-12-26)
+
+Not checked on a phone yet.
+
+### Fixed
+- **The login of a removed router stays removed.** When a router's answer was still on the way while you removed it, WrtCtrl could write its login back to the phone. It was encrypted and no longer used, but it was still there. That no longer happens, and a login left behind this way is deleted at the next start.
+- **After a change without an answer, the message says the outcome first** and is shorter, so that it isn't cut off.
+
 ## v1.15.3 (2026-12-26)
 
 Checked on a Galaxy S9 before this release, in English, with test builds of this version and a stand-in for an OpenWrt router on a computer: the update from 1.15.2 with the PIN still working and a wrong one refused; the app lock turned off and on again, each with a restart; a restart of a service and of the router with a router that takes it and hangs up, each sent once; a damaged list of routers, with and without its second copy, and damaged settings; names and notes that 1.15.2 had saved unencrypted, encrypted after the update; and router backups with a router that answers, hangs up, is gone, or sends a web page or half an archive: an earlier backup file stayed whole each time. Lost keys for the PIN and the login were tried with made-up failures, and the fingerprint and the phone's own screen lock with stand-ins: this phone has neither. This repair, as released in MemoCtrl 0.16.1, brought one phone with this fault back in.
