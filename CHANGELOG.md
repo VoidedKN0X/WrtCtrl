@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **A change no longer gets lost on a connection the router has already ended.** Many servers end an unused connection after a few seconds. In 1.15.3, a change right after that could fail, also several times in a row, although the router could be reached and never got it. Now every change gets a new connection. It still goes out only once.
 - **The login of a removed router stays removed.** When a router's answer was still on the way while you removed it, WrtCtrl could write its login back to the phone. It was encrypted and no longer used, but it was still there. That no longer happens, and a login left behind this way is deleted at the next start.
 - **Damaged settings can't open an old lock.** Whoever still used the lock from before the app PIN, the phone's own screen lock, could be let in without it while the settings couldn't be read. Now WrtCtrl asks for the screen lock once at every start until the settings are back. This was found by reading the code.
 - **After a change without an answer, the message says the outcome first** and is shorter, so that it isn't cut off.

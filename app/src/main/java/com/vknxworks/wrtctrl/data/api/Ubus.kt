@@ -374,7 +374,7 @@ class UbusClient(
                 .header("Accept", "application/json")
                 .build()
             val (code, text) = try {
-                http.newCall(request).execute().use { res -> res.code to (res.body?.string().orEmpty()) }
+                (if (once != null) http.forChanges() else http).newCall(request).execute().use { res -> res.code to (res.body?.string().orEmpty()) }
             } catch (e: IOException) {
                 throw if (once?.sent == true) RouterError.NoAnswer(e) else RouterError.fromIo(e)
             }

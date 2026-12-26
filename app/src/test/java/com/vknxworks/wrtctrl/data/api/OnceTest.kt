@@ -36,7 +36,23 @@ class OnceTest {
         }
     }
 
-    private fun serve(s: java.net.Socket, taken: MutableList<String>) {
+    /** Many servers end a kept connection after a few idle seconds without a word: a change must not get lost on it. */
+    @Test fun aChangeDoesNotGoOutOnAConnectionTheRouterHasEnded() {
+        val taken = java.util.concurrent.CopyOnWriteArrayList<String>()
+        ServerSocket(0, 20, InetAddress.getLoopbackAddress()).use { server ->
+            thread(isDaemon = true) { runCatching { while (true) server.accept().use { serve(it, taken, one = true) } } }
+            val client = UbusClient(Router(id = "r", name = "Router", url = "http://127.0.0.1:${server.localPort}", username = "root"), OkHttpClient(), { RouterSecrets(password = "made-up", session = "s1") })
+            runBlocking {
+                client.call("system", "board")
+                Thread.sleep(200)
+                client.call("system", "watchdog", write = true)
+            }
+            assertEquals(1, taken.count { "watchdog" in it })
+        }
+    }
+
+    /** With [one] it answers one request and ends the connection without having said so. */
+    private fun serve(s: java.net.Socket, taken: MutableList<String>, one: Boolean = false) {
         val input = s.getInputStream()
         while (true) {
             val head = StringBuilder()
@@ -47,6 +63,7 @@ class OnceTest {
             if ("reboot" in body) return
             val answer = """{"jsonrpc":"2.0","id":1,"result":[0,{}]}"""
             s.getOutputStream().apply { write("HTTP/1.1 200 OK\r\nContent-Length: ${answer.length}\r\n\r\n$answer".toByteArray()); flush() }
+            if (one) return
         }
     }
 }
