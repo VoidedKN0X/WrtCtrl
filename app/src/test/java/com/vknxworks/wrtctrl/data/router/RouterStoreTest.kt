@@ -207,6 +207,16 @@ class RouterStoreTest {
         assertEquals(0, asides())
     }
 
+    /** An answer that was on the way when the router was removed must not bring its login back. */
+    @Test fun aLateSessionOfARemovedRouterIsNotSaved() {
+        val s = start()
+        s.renewSecrets("a", RouterSecrets(password = "secret", session = "t2"))
+        assertEquals("t2", start().secrets("a").session)
+        assertTrue(s.remove("a"))
+        s.renewSecrets("a", RouterSecrets(password = "secret", session = "t3"))
+        assertEquals("", start().secrets("a").password + start().secrets("a").session)
+    }
+
     @Test fun theLastOneTakesTheLoginsOfADamagedListAlong() {
         map["routers"] = "not a list"
         val s = start()

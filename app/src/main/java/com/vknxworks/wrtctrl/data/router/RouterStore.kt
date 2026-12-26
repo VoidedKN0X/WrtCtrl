@@ -168,6 +168,12 @@ class RouterStore(
         )
     }
 
+    /** A new session for a saved router. One that was removed meanwhile, while its answer was on the way, gets nothing written. */
+    @Synchronized
+    fun renewSecrets(id: String, s: RouterSecrets) {
+        if (_routers.value.any { it.id == id }) saveSecrets(id, s)
+    }
+
     /** Saves a login. What [s] says it couldn't open stays as it was saved. Throws when it can't be saved; nothing changed then. */
     @Synchronized
     fun saveSecrets(id: String, s: RouterSecrets) {

@@ -101,7 +101,7 @@ class Sessions(
             loadSecrets = { store.secrets(router.id, wait = true) },
             isReadOnly = { store.routers.value.firstOrNull { it.id == router.id }?.readOnly ?: router.readOnly },
             // Not saved (the phone's secure storage failed, or locked): what was saved before stays, and this client goes on.
-            onSecretsChanged = { updated -> runCatching { store.saveSecrets(router.id, updated) } },
+            onSecretsChanged = { updated -> runCatching { store.renewSecrets(router.id, updated) } },
         )
 
     /**
