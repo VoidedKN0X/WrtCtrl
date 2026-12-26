@@ -42,7 +42,7 @@ class CheckResult(val post: List<Alert>, val cancel: List<String>, val state: Ch
  */
 class Checker(private val context: Context) {
 
-    suspend fun check(router: Router, client: UbusClient, s: NotifySettings, prev: CheckState): CheckResult {
+    suspend fun check(router: Router, client: UbusClient, s: NotifySettings, prev: CheckState, isRefused: () -> Boolean): CheckResult {
         val now = System.currentTimeMillis()
         val post = mutableListOf<Alert>()
         val cancel = mutableListOf<String>()
@@ -53,13 +53,7 @@ class Checker(private val context: Context) {
         try {
             client.call("system", "board")
         } catch (e: Exception) {
-            val failures = prev.failures + 1
-            // Two misses in a row, so a single dropped request doesn't wake anyone.
-            val notify = failures >= 2 && !prev.unreachableNotified && s.on(NotifyEvent.UNREACHABLE)
-            if (notify) {
-                post += Alert(key("unreachable"), NotifyEvent.UNREACHABLE, Severity.CRITICAL, context.getString(R.string.nt_unreachable_title, name), context.getString(R.string.nt_unreachable_text, router.host))
-            }
-            return CheckResult(post, cancel, prev.copy(lastCheckAt = now, lastResult = "fail", failures = failures, unreachableNotified = prev.unreachableNotified || notify))
+            return unread(router.id, name, router.host, s, prev, now, isRefused()) { id, of -> context.getString(id, of) }
         }
         var state = prev.copy(lastCheckAt = now, lastResult = "ok", failures = 0, unreachableNotified = false)
         if (prev.unreachableNotified) cancel += key("unreachable")
@@ -119,4 +113,14 @@ class Checker(private val context: Context) {
         const val MAX_KNOWN = 2000
         const val DAY_MS = 24 * 60 * 60 * 1000L
     }
+}
+
+/** The router couldn't be read. Two misses in a row, so a single dropped request doesn't wake anyone. [refused]: [RefusedNotice] tells you. */
+internal fun unread(id: String, name: String, host: String, settings: NotifySettings, prev: CheckState, now: Long, refused: Boolean, s: (Int, String) -> String): CheckResult {
+    val key = "$id:unreachable"
+    if (refused) return CheckResult(emptyList(), listOf(key), prev.copy(lastCheckAt = now, lastResult = "fail", failures = 0, unreachableNotified = false))
+    val failures = prev.failures + 1
+    val notify = failures >= 2 && !prev.unreachableNotified && settings.on(NotifyEvent.UNREACHABLE)
+    val post = if (notify) listOf(Alert(key, NotifyEvent.UNREACHABLE, Severity.CRITICAL, s(R.string.nt_unreachable_title, name), s(R.string.nt_unreachable_text, host))) else emptyList()
+    return CheckResult(post, emptyList(), prev.copy(lastCheckAt = now, lastResult = "fail", failures = failures, unreachableNotified = prev.unreachableNotified || notify))
 }

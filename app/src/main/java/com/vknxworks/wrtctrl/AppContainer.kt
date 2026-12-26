@@ -14,6 +14,7 @@ import com.vknxworks.wrtctrl.data.router.ClientNotes
 import com.vknxworks.wrtctrl.data.notify.CheckStore
 import com.vknxworks.wrtctrl.data.notify.Notifier
 import com.vknxworks.wrtctrl.data.notify.NotifySettingsRepository
+import com.vknxworks.wrtctrl.data.notify.RefusedNotice
 import com.vknxworks.wrtctrl.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -75,9 +76,18 @@ class AppContainer(val context: Context) {
     val routerStore = RouterStore(context, vault, ::sealing)
     /** Which saved sign-ins were refused: those aren't sent again by themselves. */
     private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
+    val refusedNotice = RefusedNotice(
+        refused = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        told = { refusals.getStringSet(RefusedNotice.KEY, null).orEmpty() },
+        keep = { refusals.edit().putStringSet(RefusedNotice.KEY, it).apply() },
+        cancel = { Notifier.cancel(context, RefusedNotice.key(it)) },
+    )
     private val signIns = SignIns(
         load = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
-        save = { refusals.edit().putStringSet(SignIns.KEY, it).apply() },
+        save = {
+            refusals.edit().putStringSet(SignIns.KEY, it).apply()
+            refusedNotice.changed(it)
+        },
     )
     val sessions = Sessions(routerStore, http, appScope, signIns, initiallyLocked = sealing())
 

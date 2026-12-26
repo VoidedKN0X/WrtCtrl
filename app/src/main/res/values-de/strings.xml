@@ -540,6 +540,8 @@
     <string name="ch_info">Informationen</string>
     <string name="ch_info_desc">Paketupdates und das Internet ist zurück</string>
     <string name="nt_public_text">In deinem Netzwerk muss etwas angesehen werden</string>
+    <string name="nt_refused_title">Prüfungen von %1$s angehalten</string>
+    <string name="nt_refused_text">Die gespeicherte Anmeldung wurde abgelehnt. Öffne WrtCtrl, um dich neu anzumelden.</string>
     <string name="nt_unreachable_title">%1$s ist nicht erreichbar</string>
     <string name="nt_unreachable_text">WrtCtrl konnte %1$s zweimal hintereinander nicht erreichen.</string>
     <string name="nt_wan_down_title">%1$s: WAN ist inaktiv</string>

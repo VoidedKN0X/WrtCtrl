@@ -541,6 +541,8 @@
     <string name="ch_info">Informatie</string>
     <string name="ch_info_desc">Pakketupdates en het internet dat terug is</string>
     <string name="nt_public_text">Iets op je netwerk vraagt aandacht</string>
+    <string name="nt_refused_title">Controles van %1$s zijn gestopt</string>
+    <string name="nt_refused_text">De bewaarde aanmelding werd geweigerd. Open WrtCtrl om je opnieuw aan te melden.</string>
     <string name="nt_unreachable_title">%1$s is onbereikbaar</string>
     <string name="nt_unreachable_text">WrtCtrl kon %1$s twee keer na elkaar niet bereiken.</string>
     <string name="nt_wan_down_title">%1$s: WAN is onderbroken</string>

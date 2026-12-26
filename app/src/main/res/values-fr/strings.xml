@@ -540,6 +540,8 @@
     <string name="ch_info">Informations</string>
     <string name="ch_info_desc">Mises à jour de paquets et retour d’Internet</string>
     <string name="nt_public_text">Quelque chose sur votre réseau est à vérifier</string>
+    <string name="nt_refused_title">Les vérifications de %1$s sont arrêtées</string>
+    <string name="nt_refused_text">La connexion enregistrée a été refusée. Ouvrez WrtCtrl pour vous reconnecter.</string>
     <string name="nt_unreachable_title">%1$s est injoignable</string>
     <string name="nt_unreachable_text">WrtCtrl n’a pas pu joindre %1$s deux fois de suite.</string>
     <string name="nt_wan_down_title">%1$s : WAN inactif</string>

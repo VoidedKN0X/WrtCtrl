@@ -54,6 +54,13 @@ object Notifier {
 
     private fun idFor(key: String) = key.hashCode()
 
+    /** The router refused the saved sign-in. False: notifications aren't allowed. */
+    fun postRefused(context: Context, id: String, name: String): Boolean {
+        if (!canPost(context)) return false
+        post(context, Alert(RefusedNotice.key(id), NotifyEvent.UNREACHABLE, Severity.WARNING, context.getString(R.string.nt_refused_title, name), context.getString(R.string.nt_refused_text)))
+        return true
+    }
+
     fun post(context: Context, alert: Alert) {
         if (!canPost(context)) return
         val channel = when (alert.severity) {

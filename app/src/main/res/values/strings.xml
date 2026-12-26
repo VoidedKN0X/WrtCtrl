@@ -554,6 +554,8 @@
     <string name="ch_info">Information</string>
     <string name="ch_info_desc">Package updates and the internet coming back</string>
     <string name="nt_public_text">Something on your network needs a look</string>
+    <string name="nt_refused_title">Checks of %1$s have stopped</string>
+    <string name="nt_refused_text">The saved sign-in was refused. Open WrtCtrl to sign in again.</string>
     <string name="nt_unreachable_title">%1$s is unreachable</string>
     <string name="nt_unreachable_text">WrtCtrl couldn’t reach %1$s twice in a row.</string>
     <string name="nt_wan_down_title">%1$s: WAN is down</string>

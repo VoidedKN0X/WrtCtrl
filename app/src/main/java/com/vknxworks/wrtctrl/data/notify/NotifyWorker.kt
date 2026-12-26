@@ -83,7 +83,9 @@ class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val checker = Checker(applicationContext)
         for (router in c.routerStore.routers.value) {
             val prev = CheckStore.read(applicationContext, router.id)
-            val result = runCatching { checker.check(router, c.sessions.clientFor(router), notify, prev) }.getOrNull() ?: continue
+            val result = runCatching { checker.check(router, c.sessions.clientFor(router), notify, prev) { c.refusedNotice.isRefused(router.id) } }.getOrNull()
+            c.refusedNotice.tell(router.id) { Notifier.postRefused(applicationContext, router.id, router.name.ifBlank { router.host }) }
+            if (result == null) continue
             result.cancel.forEach { Notifier.cancel(applicationContext, it) }
             result.post.forEach { Notifier.post(applicationContext, it) }
             CheckStore.write(applicationContext, router.id, result.state)
