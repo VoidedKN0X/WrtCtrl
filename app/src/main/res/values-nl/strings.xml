@@ -80,7 +80,7 @@
     <string name="lock_erase_continue">Doorgaan</string>
     <string name="lock_erase_sure_title">Definitief wissen?</string>
     <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. WrtCtrl sluit en begint alsof het net geïnstalleerd is.</string>
-    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van WrtCtrl in de instellingen van Android.</string>
+    <string name="lock_erase_failed">De vergrendeling staat nog aan: niet alles is gewist. Probeer opnieuw.</string>
     <string name="pin_reset_prompt_title">App-vergrendeling van WrtCtrl resetten</string>
     <string name="pin_reset_prompt_subtitle">Bevestig met de schermvergrendeling van je telefoon dat jij het bent</string>
     <string name="pin_reset_prompt_failed">De schermvergrendeling kon niet getoond worden</string>
@@ -97,6 +97,7 @@
     <string name="pin_repeat">Voer dezelfde pincode nog eens in</string>
     <string name="pin_too_easy">Te makkelijk te raden. Probeer een minder voor de hand liggende pincode.</string>
     <string name="pin_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
+    <string name="lock_saving">Opslaan…</string>
     <string name="pin_save_failed">De pincode opslaan is niet gelukt. Probeer opnieuw.</string>
     <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="pin_next">Volgende</string>
@@ -164,7 +165,7 @@
     <string name="remove_router_title">%1$s verwijderen?</string>
     <string name="remove_router_body">WrtCtrl vergeet deze router en wist het opgeslagen wachtwoord van de telefoon. Aan de router zelf verandert niets.</string>
     <string name="remove_not_saved">%1$s kon niet verwijderd worden: deze telefoon kon dat niet opslaan. Er is niets veranderd. Kijk of de opslag vol is.</string>
-    <string name="remove_aside_left">%1$s is weg, maar een beschadigd bestand met oude logins staat er nog.</string>
+    <string name="remove_aside_left">%1$s is weg, maar er blijft een beschadigd bestand, misschien met oude logins.</string>
     <string name="remove">Verwijderen</string>
     <string name="switch_to">Deze router gebruiken</string>
     <string name="active_router">In gebruik</string>
@@ -207,6 +208,7 @@
     <string name="apply_failed">De wijzigingen opslaan is niet gelukt</string>
     <string name="ok">OK</string>
     <string name="retry">Opnieuw proberen</string>
+    <string name="sign_in_again">Opnieuw aanmelden</string>
     <string name="copy">Kopiëren</string>
     <string name="copied">Gekopieerd</string>
     <string name="search">Zoeken</string>
@@ -893,4 +895,5 @@
     <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
     <string name="settings_unreadable_back">Terug</string>
     <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
+    <string name="setting_not_saved">Niet opgeslagen: de opslag is misschien vol.</string>
 </resources>

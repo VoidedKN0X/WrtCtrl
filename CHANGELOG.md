@@ -13,6 +13,11 @@ Not checked on a phone yet.
 - **The login of a removed router stays removed.** When a router's answer was still on the way while you removed it, WrtCtrl could write its login back to the phone. It was encrypted and no longer used, but it was still there. That no longer happens, and a login left behind this way is deleted at the next start.
 - **Damaged settings can't open an old lock.** Whoever still used the lock from before the app PIN, the phone's own screen lock, could be let in without it while the settings couldn't be read. Now WrtCtrl asks for the screen lock once at every start until the settings are back. This was found by reading the code.
 - **After a change without an answer, the message says the outcome first** and is shorter, so that it isn't cut off.
+- **A sign-in the router refused isn't sent again by itself.** After a wrong password, WrtCtrl's pages and background checks kept sending it, and many servers block you after a few tries. Now WrtCtrl stops, says why, and shows "Sign in again" and "Retry". Retry asks once more, and so does opening the app.
+- **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into WrtCtrl.
+- **A sign-in can't stay locked when you turn the app lock off.** Each saved sign-in was read twice; if the phone's secure storage failed just at the second reading, it stayed encrypted with the lock that was going, and WrtCtrl would have asked you to sign in again. Found by reading the code, not seen on a phone.
+- A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
+- **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 
 ## v1.15.3 (2026-12-26)
 

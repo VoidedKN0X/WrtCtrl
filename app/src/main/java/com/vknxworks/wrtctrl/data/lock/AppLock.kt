@@ -432,4 +432,4 @@ object AppLock {
 }
 
 /** What a PIN screen on top of the app is for. */
-enum class PinRequest { ENABLE, CHANGE, DISABLE }
+enum class PinRequest { ENABLE, CHANGE, DISABLE, FINGERPRINT }

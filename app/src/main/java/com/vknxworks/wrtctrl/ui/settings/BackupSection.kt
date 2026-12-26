@@ -77,7 +77,7 @@ private suspend fun currentBackup(c: AppContainer): SettingsBackup? {
  */
 private suspend fun applyImport(c: AppContainer, b: SettingsBackup, add: List<BackupRouter>): Int {
     val s = b.settings
-    c.settings.update { cur ->
+    c.settings.update(quiet = true) { cur ->
         cur.copy(
             theme = s.theme?.let { n -> ThemeChoice.entries.firstOrNull { it.name == n } } ?: cur.theme,
             dynamicColor = s.dynamicColor ?: cur.dynamicColor,

@@ -82,7 +82,7 @@
     <string name="lock_erase_continue">Continue</string>
     <string name="lock_erase_sure_title">Erase it for good?</string>
     <string name="lock_erase_sure_body">This can\'t be undone. WrtCtrl closes and starts as if it was just installed.</string>
-    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear WrtCtrl\'s storage in Android\'s settings.</string>
+    <string name="lock_erase_failed">The app lock is still on: not everything could be deleted. Try again.</string>
     <string name="pin_reset_prompt_title">Reset WrtCtrl\'s app lock</string>
     <string name="pin_reset_prompt_subtitle">Use your phone\'s screen lock to confirm it\'s you</string>
     <string name="pin_reset_prompt_failed">Couldn\'t show the screen lock prompt</string>
@@ -99,6 +99,7 @@
     <string name="pin_repeat">Enter the same PIN again</string>
     <string name="pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="pin_mismatch">The PINs didn\'t match. Start again.</string>
+    <string name="lock_saving">Saving…</string>
     <string name="pin_save_failed">Couldn\'t save the PIN. Try again.</string>
     <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="pin_next">Next</string>
@@ -172,7 +173,7 @@
     <string name="remove_router_title">Remove %1$s?</string>
     <string name="remove_router_body">WrtCtrl forgets this router and deletes its saved password from the phone. Nothing changes on the router itself.</string>
     <string name="remove_not_saved">%1$s couldn\'t be removed: this phone couldn\'t save that. Nothing was changed. Check whether the storage is full.</string>
-    <string name="remove_aside_left">%1$s was removed, but a damaged file with old logins is still here.</string>
+    <string name="remove_aside_left">%1$s was removed, but a damaged file that may hold old logins is left.</string>
     <string name="remove">Remove</string>
     <string name="switch_to">Use this router</string>
     <string name="active_router">In use</string>
@@ -220,6 +221,7 @@
     <string name="apply_failed">Couldn’t save the changes</string>
     <string name="ok">OK</string>
     <string name="retry">Retry</string>
+    <string name="sign_in_again">Sign in again</string>
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
     <string name="search">Search</string>
@@ -923,4 +925,5 @@
     <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept.</string>
     <string name="settings_unreadable_back">Back</string>
     <string name="settings_unreadable_failed">That didn\'t work.</string>
+    <string name="setting_not_saved">Not saved: your phone\'s storage may be full.</string>
 </resources>

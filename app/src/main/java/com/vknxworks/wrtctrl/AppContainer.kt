@@ -1,6 +1,7 @@
 package com.vknxworks.wrtctrl
 
 import android.content.Context
+import com.vknxworks.wrtctrl.data.api.SignIns
 import com.vknxworks.wrtctrl.data.lock.AppLock
 import com.vknxworks.wrtctrl.data.lock.LockPrefs
 import com.vknxworks.wrtctrl.data.lock.LockReset
@@ -72,7 +73,13 @@ class AppContainer(val context: Context) {
     fun backgroundBlocked(): Boolean = sealing() && !vault.isOpen
 
     val routerStore = RouterStore(context, vault, ::sealing)
-    val sessions = Sessions(routerStore, http, appScope, initiallyLocked = sealing())
+    /** Which saved sign-ins were refused: those aren't sent again by themselves. */
+    private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
+    private val signIns = SignIns(
+        load = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        save = { refusals.edit().putStringSet(SignIns.KEY, it).apply() },
+    )
+    val sessions = Sessions(routerStore, http, appScope, signIns, initiallyLocked = sealing())
 
     /** Every configuration change goes through here: uci apply with rollback, then confirm. */
     val changes = Changes()
@@ -99,24 +106,26 @@ class AppContainer(val context: Context) {
             runCatching { routerStore.resealAll(sealing()) }
         }
         // Only the old lock's switch, which no longer counts once there is a PIN: the PIN is on, whether this is saved or not.
-        runCatching { settings.update { it.copy(lockOnOpen = false) } }
+        runCatching { settings.update(quiet = true) { it.copy(lockOnOpen = false) } }
     }
 
     /** Turns the app lock off (after the PIN was confirmed): logins go back to Keystore-only encryption. */
     suspend fun disableLock() {
         // Without its settings nothing changes: "Confirm changes" would stay on in them, and look like the old lock.
         val was = settings.saved() ?: throw IOException("the settings can't be read")
-        try {
-            withContext(Dispatchers.Default) { routerStore.resealAll(false) }
-            settings.update { it.copy(lockOnOpen = false, lockChanges = false) }
-            vault.disable()
-        } catch (e: Exception) {
-            // Still on: sealed again at once, and "Confirm changes" as it was. What can't be saved now either is sealed at the next unlock.
-            withContext(NonCancellable + Dispatchers.Default) {
-                runCatching { routerStore.resealAll(sealing()) }
-                runCatching { settings.update { it.copy(lockOnOpen = was.lockOnOpen, lockChanges = was.lockChanges) } }
+        withContext(Dispatchers.Default) {
+            vault.turnOff(
+                sealAgain = {
+                    // Still on: sealed again at once, and "Confirm changes" as it was. What can't be saved now either is sealed at the next unlock.
+                    withContext(NonCancellable) {
+                        runCatching { routerStore.resealAll(sealing()) }
+                        runCatching { settings.update(quiet = true) { it.copy(lockOnOpen = was.lockOnOpen, lockChanges = was.lockChanges) } }
+                    }
+                },
+            ) {
+                routerStore.resealAll(false)
+                settings.update(quiet = true) { it.copy(lockOnOpen = false, lockChanges = false) }
             }
-            throw e
         }
         lockPrefs.backgroundChecks = false
         sessions.setLocked(false)

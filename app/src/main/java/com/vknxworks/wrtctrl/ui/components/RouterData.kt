@@ -2,6 +2,7 @@ package com.vknxworks.wrtctrl.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,8 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.wrtctrl.R
 import com.vknxworks.wrtctrl.container
+import com.vknxworks.wrtctrl.data.api.RouterError
 import com.vknxworks.wrtctrl.data.api.UbusClient
 import com.vknxworks.wrtctrl.data.router.ActiveRouter
+import com.vknxworks.wrtctrl.ui.nav.EditRouterRoute
+import com.vknxworks.wrtctrl.ui.nav.LocalNavigator
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
 import com.vknxworks.wrtctrl.ui.theme.Gutter
 import kotlinx.coroutines.CancellationException
@@ -100,11 +104,12 @@ fun <T> rememberRouterData(intervalMs: Long = 0, vararg keys: Any?, load: suspen
     return data
 }
 
-/** A card saying why data couldn't be loaded, with Retry. */
+/** A card saying why data couldn't be loaded, with Retry, and "Sign in again" when the router refused the password. */
 @Composable
 fun ErrorCard(error: Throwable, host: String, modifier: Modifier = Modifier, onRetry: (suspend () -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val nav = LocalNavigator.current
     CtrlCard(modifier.padding(horizontal = Gutter, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Outlined.CloudOff, null, tint = CtrlColors.Error)
@@ -112,8 +117,14 @@ fun ErrorCard(error: Throwable, host: String, modifier: Modifier = Modifier, onR
                 Text(errorMessage(context, error, host), style = MaterialTheme.typography.bodyMedium)
             }
         }
-        if (onRetry != null) {
-            TextButton(onClick = { scope.launch { onRetry() } }) { Text(stringResource(R.string.retry)) }
+        val sessions = context.container.sessions
+        val active by sessions.active.collectAsStateWithLifecycle()
+        val refusedBy = if (error is RouterError.Unauthorized) active?.router?.id else null
+        FlowRow {
+            if (refusedBy != null) TextButton(onClick = { nav.navigate(EditRouterRoute(refusedBy)) }) { Text(stringResource(R.string.sign_in_again)) }
+            if (onRetry != null) {
+                TextButton(onClick = { sessions.tryAgain(); scope.launch { onRetry() } }) { Text(stringResource(R.string.retry)) }
+            }
         }
     }
 }

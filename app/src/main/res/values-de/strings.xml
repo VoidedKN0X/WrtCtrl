@@ -79,7 +79,7 @@
     <string name="lock_erase_continue">Weiter</string>
     <string name="lock_erase_sure_title">Endgültig löschen?</string>
     <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. WrtCtrl schließt sich und startet wie frisch installiert.</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von WrtCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="pin_reset_prompt_title">App-Sperre von WrtCtrl zurücksetzen</string>
     <string name="pin_reset_prompt_subtitle">Bestätige mit der Displaysperre deines Handys, dass du es bist</string>
     <string name="pin_reset_prompt_failed">Displaysperre konnte nicht angezeigt werden</string>
@@ -96,6 +96,7 @@
     <string name="pin_repeat">Gib dieselbe PIN noch einmal ein</string>
     <string name="pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="pin_save_failed">PIN konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="pin_next">Weiter</string>
@@ -163,7 +164,7 @@
     <string name="remove_router_title">%1$s entfernen?</string>
     <string name="remove_router_body">WrtCtrl vergisst diesen Router und löscht sein gespeichertes Passwort vom Handy. Am Router selbst ändert sich nichts.</string>
     <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
-    <string name="remove_aside_left">%1$s ist entfernt, aber eine defekte Datei mit alten Logins ist noch da.</string>
+    <string name="remove_aside_left">%1$s ist entfernt, aber eine defekte Datei mit vielleicht alten Logins ist noch da.</string>
     <string name="remove">Entfernen</string>
     <string name="switch_to">Diesen Router verwenden</string>
     <string name="active_router">In Verwendung</string>
@@ -206,6 +207,7 @@
     <string name="apply_failed">Änderungen konnten nicht gespeichert werden</string>
     <string name="ok">OK</string>
     <string name="retry">Erneut versuchen</string>
+    <string name="sign_in_again">Neu anmelden</string>
     <string name="copy">Kopieren</string>
     <string name="copied">Kopiert</string>
     <string name="search">Suchen</string>
@@ -892,4 +894,5 @@
     <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
     <string name="settings_unreadable_back">Zurück</string>
     <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
+    <string name="setting_not_saved">Nicht gespeichert: Der Speicher ist vielleicht voll.</string>
 </resources>

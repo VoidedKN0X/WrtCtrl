@@ -26,6 +26,7 @@ import com.vknxworks.wrtctrl.ui.theme.signalBarStyle
 import com.vknxworks.wrtctrl.ui.components.WindowPrivacy
 import com.vknxworks.wrtctrl.ui.components.LocalAppCovered
 import com.vknxworks.wrtctrl.ui.components.ApplyDialog
+import com.vknxworks.wrtctrl.ui.components.NotSavedNotice
 import com.vknxworks.wrtctrl.ui.components.SettingsNotice
 import com.vknxworks.wrtctrl.ui.nav.Shortcuts
 
@@ -54,7 +55,10 @@ class MainActivity : FragmentActivity() {
         val c = container
         AppLock.attach(this, c)
         // Not again when the activity is recreated (rotation).
-        if (savedInstanceState == null) c.cleanUpRemovedWidget()
+        if (savedInstanceState == null) {
+            c.cleanUpRemovedWidget()
+            c.sessions.newStart()
+        }
         setContent {
             val settings by c.settings.settings.collectAsStateWithLifecycle()
             val lock by AppLock.state.collectAsStateWithLifecycle()
@@ -84,6 +88,7 @@ class MainActivity : FragmentActivity() {
                         if (lock == AppLock.State.UNLOCKED) ApplyDialog()
                         // Not while a PIN screen covers the app: this is a window of its own.
                         if (!covered && !closing) SettingsNotice(c.settings.safe)
+                        NotSavedNotice(c.settings.notSaved)
                     }
                     CompositionLocalProvider(LocalAppCovered provides closing) {
                         if (lock == AppLock.State.UNLOCKED) {

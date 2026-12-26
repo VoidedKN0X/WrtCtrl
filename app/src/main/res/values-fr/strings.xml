@@ -79,7 +79,7 @@
     <string name="lock_erase_continue">Continuer</string>
     <string name="lock_erase_sure_title">Effacer définitivement ?</string>
     <string name="lock_erase_sure_body">C\'est irréversible. WrtCtrl se ferme et redémarre comme après l\'installation.</string>
-    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de WrtCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
     <string name="pin_reset_prompt_title">Réinitialiser le verrouillage de WrtCtrl</string>
     <string name="pin_reset_prompt_subtitle">Utilisez le verrouillage d’écran de votre téléphone pour confirmer votre identité</string>
     <string name="pin_reset_prompt_failed">Impossible d’afficher le verrouillage d’écran</string>
@@ -96,6 +96,7 @@
     <string name="pin_repeat">Saisissez à nouveau le même code PIN</string>
     <string name="pin_too_easy">Trop facile à deviner. Essayez un code PIN moins évident.</string>
     <string name="pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
+    <string name="lock_saving">Enregistrement…</string>
     <string name="pin_save_failed">Impossible d’enregistrer le code PIN. Réessayez.</string>
     <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="pin_next">Suivant</string>
@@ -163,7 +164,7 @@
     <string name="remove_router_title">Supprimer %1$s ?</string>
     <string name="remove_router_body">WrtCtrl oublie ce routeur et supprime son mot de passe enregistré du téléphone. Rien ne change sur le routeur lui-même.</string>
     <string name="remove_not_saved">%1$s n\'a pas pu être supprimé : ce téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Vérifiez si le stockage est plein.</string>
-    <string name="remove_aside_left">%1$s supprimé, mais un fichier endommagé avec d\'anciens accès reste ici.</string>
+    <string name="remove_aside_left">%1$s supprimé, mais un fichier endommagé, avec peut-être d\'anciens accès, reste ici.</string>
     <string name="remove">Supprimer</string>
     <string name="switch_to">Utiliser ce routeur</string>
     <string name="active_router">Utilisé</string>
@@ -206,6 +207,7 @@
     <string name="apply_failed">Impossible d’enregistrer les modifications</string>
     <string name="ok">OK</string>
     <string name="retry">Réessayer</string>
+    <string name="sign_in_again">Se reconnecter</string>
     <string name="copy">Copier</string>
     <string name="copied">Copié</string>
     <string name="search">Rechercher</string>
@@ -892,4 +894,5 @@
     <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
     <string name="settings_unreadable_back">Retour</string>
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="setting_not_saved">Non enregistré : la mémoire est peut-être pleine.</string>
 </resources>

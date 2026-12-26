@@ -3,6 +3,7 @@ package com.vknxworks.wrtctrl.data.router
 import com.vknxworks.wrtctrl.data.api.BoardInfo
 import com.vknxworks.wrtctrl.data.api.RouterAcl
 import com.vknxworks.wrtctrl.data.api.RouterError
+import com.vknxworks.wrtctrl.data.api.SignIns
 import com.vknxworks.wrtctrl.data.api.UbusClient
 import com.vknxworks.wrtctrl.data.api.board
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +39,7 @@ class Sessions(
     private val store: RouterStore,
     private val baseHttp: OkHttpClient,
     private val scope: CoroutineScope,
+    private val signIns: SignIns,
     initiallyLocked: Boolean = false,
 ) {
     val routers: StateFlow<List<Router>> = store.routers
@@ -89,9 +91,21 @@ class Sessions(
     private var accessJob: Job? = null
 
     init {
+        signIns.onAccepted = { id -> if (id == active.value?.router?.id && _access.value.error is RouterError.Unauthorized) refreshAccess() }
         scope.launch {
             active.collect { refreshAccess() }
         }
+    }
+
+    /** Retry was tapped: a password the active router refused may be sent once more. */
+    fun tryAgain() {
+        active.value?.router?.id?.let(signIns::tryAgain)
+    }
+
+    /** The app was opened. */
+    fun newStart() {
+        signIns.newStart()
+        if (_access.value.error is RouterError.Unauthorized) refreshAccess()
     }
 
     fun clientFor(router: Router): UbusClient =
@@ -102,6 +116,7 @@ class Sessions(
             isReadOnly = { store.routers.value.firstOrNull { it.id == router.id }?.readOnly ?: router.readOnly },
             // Not saved (the phone's secure storage failed, or locked): what was saved before stays, and this client goes on.
             onSecretsChanged = { updated -> runCatching { store.renewSecrets(router.id, updated) } },
+            signIn = signIns.of(router.id),
         )
 
     /**
@@ -152,6 +167,7 @@ class Sessions(
     fun add(router: Router, secrets: RouterSecrets): Router {
         val saved = if (router.id.isBlank()) router.copy(id = UUID.randomUUID().toString()) else router
         store.saveSecrets(saved.id, secrets)
+        signIns.savedAnew(saved.id)
         store.save(saved)
         store.setActive(saved.id)
         // Editing a router can leave its settings unchanged but its password new: rebuild the client either way.
@@ -162,7 +178,11 @@ class Sessions(
     fun switchTo(id: String) = store.setActive(id)
 
     /** See [RouterStore.remove]. */
-    fun remove(id: String): Boolean = store.remove(id)
+    fun remove(id: String): Boolean {
+        val gone = store.remove(id)
+        signIns.savedAnew(id)
+        return gone
+    }
 
     fun setReadOnly(id: String, readOnly: Boolean) = store.update(id) { it.copy(readOnly = readOnly) }
 }

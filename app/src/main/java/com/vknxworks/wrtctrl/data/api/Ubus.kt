@@ -173,6 +173,8 @@ class UbusClient(
     /** The saved setting, not this copy of the router: a client made before read-only was switched on must not keep writing. */
     private val isReadOnly: () -> Boolean = { router.readOnly },
     private val onSecretsChanged: (RouterSecrets) -> Unit = {},
+    /** Whether the router refused the saved password: then it isn't sent again by itself. Null while setting up, where you type one. */
+    private val signIn: SignIns.SignIn? = null,
 ) {
     /**
      * The HTTP client (with the pinned certificate's TLS setup) and the saved login are made on first use
@@ -290,7 +292,8 @@ class UbusClient(
         if (!force && secrets.session.isNotBlank() && secrets.session != stale) return@withLock
         val saved = secrets
         if (saved.password.isEmpty()) throw if ("password" in saved.unreadable) RouterError.LoginLost(saved.busy) else RouterError.Unauthorized(null)
-        val res = login(http, router.url, router.username, saved.password)
+        val ask = suspend { login(http, router.url, router.username, saved.password) }
+        val res = if (signIn == null) ask() else signIn.send({ RouterError.Unauthorized(null) }, { it is RouterError.Unauthorized }, request = ask)
         val updated = saved.copy(
             session = res.session,
             sessionIssuedAt = System.currentTimeMillis(),
