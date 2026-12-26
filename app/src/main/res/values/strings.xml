@@ -437,6 +437,8 @@
     <string name="sys_backup_download_sub">Save it to a file you choose</string>
     <string name="sys_backup_footer">The same archive as LuCI’s Backup › Generate archive. It holds your settings, including passwords and keys: keep it somewhere safe.</string>
     <string name="backup_saved">Backup saved (%1$s)</string>
+    <string name="backup_not_saved">Backup not saved. %1$s</string>
+    <string name="backup_not_an_archive">What the router sent isn’t a whole backup.</string>
     <string name="sys_optional">Optional packages</string>
     <string name="sys_optional_footer">WrtCtrl only shows what an optional package makes possible when it’s installed. Installing always asks first.</string>
     <string name="opt_nlbwmon">Data use per device on each client’s page</string>

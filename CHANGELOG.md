@@ -22,6 +22,7 @@ Not checked on a phone yet.
 - **Settings that can't be read are no longer taken for the standard ones.** WrtCtrl says so, keeps the file, and lets you try again or start over. Until then "Confirm changes", "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks pause.
 - **The list of routers and their logins is kept twice.** When neither copy can be read, WrtCtrl says so and can look again, and adding a router puts the damaged files aside instead of writing over them.
 - A save that fails halfway no longer costs the last good copy of the file.
+- **A router backup that fails no longer costs an earlier one.** When you picked an existing backup file and the router didn't answer, that file was emptied and deleted. Now WrtCtrl first fetches the new backup and checks that it's whole, and only then opens the file you picked. A settings export that can't be made leaves an existing file alone too.
 
 ### Security
 - New keys for the PIN and the login are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.

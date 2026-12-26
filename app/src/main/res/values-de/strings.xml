@@ -423,6 +423,8 @@
     <string name="sys_backup_download_sub">In einer Datei deiner Wahl speichern</string>
     <string name="sys_backup_footer">Dasselbe Archiv wie Backup › Archiv erstellen in LuCI. Es enthält deine Einstellungen, auch Passwörter und Schlüssel: Bewahre es sicher auf.</string>
     <string name="backup_saved">Backup gespeichert (%1$s)</string>
+    <string name="backup_not_saved">Backup nicht gespeichert. %1$s</string>
+    <string name="backup_not_an_archive">Was der Router geschickt hat, ist kein vollständiges Backup.</string>
     <string name="sys_optional">Optionale Pakete</string>
     <string name="sys_optional_footer">WrtCtrl zeigt erst, was ein optionales Paket möglich macht, wenn es installiert ist. Vor einer Installation wird immer gefragt.</string>
     <string name="opt_nlbwmon">Datenverbrauch pro Gerät auf der Seite jedes Clients</string>

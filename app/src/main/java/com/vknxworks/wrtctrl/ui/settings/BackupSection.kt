@@ -22,6 +22,7 @@ import com.vknxworks.wrtctrl.AppContainer
 import com.vknxworks.wrtctrl.BuildConfig
 import com.vknxworks.wrtctrl.R
 import com.vknxworks.wrtctrl.container
+import com.vknxworks.wrtctrl.data.ChosenFile
 import com.vknxworks.wrtctrl.data.notify.NotifyEvent
 import com.vknxworks.wrtctrl.data.notify.NotifySettings
 import com.vknxworks.wrtctrl.data.lock.AppLock
@@ -216,9 +217,14 @@ fun BackupGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val ok = runCatching {
-                val text = SettingsBackups.encode(currentBackup(c) ?: throw IOException("can't be read"))
+                val backup = currentBackup(c)
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: throw IOException("no stream")
+                    if (backup == null) {
+                        ChosenFile.deleteIfEmpty(context.contentResolver, uri)
+                        throw IOException("can't be read")
+                    }
+                    val text = SettingsBackups.encode(backup).toByteArray(Charsets.UTF_8)
+                    ChosenFile.write(context.contentResolver, uri) { it.write(text) }
                 }
             }.isSuccess
             Toast.makeText(context, if (ok) R.string.sx_exported else R.string.sx_export_failed, Toast.LENGTH_LONG).show()

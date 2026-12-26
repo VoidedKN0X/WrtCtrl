@@ -2,6 +2,7 @@ package com.vknxworks.wrtctrl.ui.system
 
 import androidx.compose.material.icons.outlined.Timeline
 import com.vknxworks.wrtctrl.ui.nav.HistoryRoute
+import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,10 +39,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.wrtctrl.R
 import com.vknxworks.wrtctrl.container
+import com.vknxworks.wrtctrl.data.ChosenFile
+import com.vknxworks.wrtctrl.data.api.BackupCopy
 import com.vknxworks.wrtctrl.data.api.FIRMWARE_CHECK_ARGS
 import com.vknxworks.wrtctrl.data.api.FirmwareCheck
 import com.vknxworks.wrtctrl.data.api.FirmwareCheckFailed
+import com.vknxworks.wrtctrl.data.api.NotABackup
 import com.vknxworks.wrtctrl.data.api.OptionalPackage
+import com.vknxworks.wrtctrl.data.api.PhoneStorage
+import com.vknxworks.wrtctrl.data.api.RouterError
 import com.vknxworks.wrtctrl.data.api.UCLIENT_FETCH
 import com.vknxworks.wrtctrl.data.api.firmwareCheck
 import com.vknxworks.wrtctrl.data.api.downloadBackup
@@ -65,7 +71,9 @@ import com.vknxworks.wrtctrl.ui.nav.PackagesRoute
 import com.vknxworks.wrtctrl.ui.nav.ServicesRoute
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
 import com.vknxworks.wrtctrl.ui.theme.Gutter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -78,6 +86,16 @@ private fun OptionalPackage.unlocks(): Int = when (this) {
     OptionalPackage.ETHERWAKE -> R.string.opt_etherwake
     OptionalPackage.COLLECTD -> R.string.opt_collectd
 }
+
+/** That no backup was saved, and why. */
+private fun backupFailure(context: Context, e: Exception, host: String): String = context.getString(
+    R.string.backup_not_saved,
+    when (e) {
+        is NotABackup -> context.getString(R.string.backup_not_an_archive)
+        is RouterError -> errorMessage(context, e, host)
+        else -> context.getString(R.string.sx_export_failed)
+    },
+)
 
 /** The System tab: services, packages, the system log, the firmware check, a config backup, optional packages and reboot. */
 @Composable
@@ -105,14 +123,20 @@ fun SystemScreen() {
         val client = active?.client
         if (uri == null || client == null) return@rememberLauncherForActivityResult
         scope.launch {
+            // The chosen file may be an earlier backup: it's only opened once the new one is here, whole and checked.
+            var opened = false
             try {
-                val bytes = withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)?.use { out -> client.downloadBackup(out) } ?: 0L
+                val bytes = BackupCopy.with(context.noBackupFilesDir, { client.downloadBackup(it) }) { copy ->
+                    opened = true
+                    runCatching { ChosenFile.write(context.contentResolver, uri) { out -> copy.inputStream().use { it.copyTo(out) } } }
+                        .onFailure { throw PhoneStorage(it) }
+                    copy.length()
                 }
                 toast(context.getString(R.string.backup_saved, formatBytes(bytes)))
             } catch (e: Exception) {
-                runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
-                toast(errorMessage(context, e, router?.host.orEmpty()))
+                if (!opened) withContext(NonCancellable + Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
+                if (e is CancellationException) throw e
+                toast(backupFailure(context, e, router?.host.orEmpty()))
             }
         }
     }

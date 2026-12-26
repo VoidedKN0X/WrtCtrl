@@ -423,6 +423,8 @@
     <string name="sys_backup_download_sub">L’enregistrer dans un fichier de votre choix</string>
     <string name="sys_backup_footer">La même archive que Sauvegarde › Générer une archive dans LuCI. Elle contient vos paramètres, y compris les mots de passe et les clés : conservez-la en lieu sûr.</string>
     <string name="backup_saved">Sauvegarde enregistrée (%1$s)</string>
+    <string name="backup_not_saved">Sauvegarde non enregistrée. %1$s</string>
+    <string name="backup_not_an_archive">Ce que le routeur a envoyé n’est pas une sauvegarde complète.</string>
     <string name="sys_optional">Paquets facultatifs</string>
     <string name="sys_optional_footer">WrtCtrl n’affiche ce qu’un paquet facultatif permet que lorsqu’il est installé. L’installation demande toujours d’abord.</string>
     <string name="opt_nlbwmon">Consommation de données par appareil sur la page de chaque client</string>

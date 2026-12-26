@@ -197,6 +197,8 @@ class AppContainer(val context: Context) {
     }
 
     init {
+        // A router backup that was on its way when the app was closed: it holds passwords and keys.
+        runCatching { com.vknxworks.wrtctrl.data.api.BackupCopy.clear(context.noBackupFilesDir) }
         // Encryption at rest: what an older version saved as ordinary data (the device nicknames and notes,
         // the background checks' saved state) is sealed once, in the background. Nothing waits for it:
         // both kinds are read either way.

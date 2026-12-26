@@ -424,6 +424,8 @@
     <string name="sys_backup_download_sub">Bewaar ze in een bestand dat je kiest</string>
     <string name="sys_backup_footer">Hetzelfde archief als Backup › Generate archive in LuCI. Het bevat je instellingen, met wachtwoorden en sleutels: bewaar het op een veilige plek.</string>
     <string name="backup_saved">Back-up bewaard (%1$s)</string>
+    <string name="backup_not_saved">Back-up niet bewaard. %1$s</string>
+    <string name="backup_not_an_archive">Wat de router stuurde is geen volledige back-up.</string>
     <string name="sys_optional">Optionele pakketten</string>
     <string name="sys_optional_footer">WrtCtrl toont wat een optioneel pakket mogelijk maakt alleen als het geïnstalleerd is. Voor het installeren wordt altijd eerst gevraagd.</string>
     <string name="opt_nlbwmon">Dataverbruik per apparaat op de pagina van elk apparaat</string>
