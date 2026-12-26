@@ -65,7 +65,7 @@ fun SettingsScreen() {
             }
             val lockOn = c.vault.enabled
             val bioAvailable = remember { AppLock.biometricAvailable(context) }
-                                    Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+            Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
                 GroupSwitch(
                     androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
                     androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
