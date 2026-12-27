@@ -213,13 +213,23 @@ class UbusClient(
         private set
 
     /** Calls [obj].[method] with [args] and returns its reply (an empty object when it sends none). */
-    suspend fun call(obj: String, method: String, args: JsonObject = EMPTY, write: Boolean = false): JsonObject =
-        try {
+    suspend fun call(obj: String, method: String, args: JsonObject = EMPTY, write: Boolean = false): JsonObject {
+        quietWhenRefused()
+        return try {
             answered(obj, method, args, write).also { onAnswer() }
         } catch (e: RouterError.Unauthorized) {
             onAnswer()
             throw e
         }
+    }
+
+    /**
+     * After a refused sign-in nothing is asked at all: the session has ended, so every call would only be denied. It goes on
+     * with Retry, the next opening of the app or a sign-in saved anew (see [SignIns]).
+     */
+    private fun quietWhenRefused() {
+        if (signIn?.isRefused == true) throw RouterError.Unauthorized(null)
+    }
 
     private suspend fun answered(obj: String, method: String, args: JsonObject, write: Boolean): JsonObject {
         if (write) {
@@ -261,6 +271,7 @@ class UbusClient(
      * session that ended after all is replaced by the first call made with it (see [call]).
      */
     suspend fun refreshLogin(force: Boolean = false): Boolean {
+        quietWhenRefused()
         warm()
         if (!force && keepSession()) return false
         signIn(stale = secrets.session, force = true)
