@@ -102,10 +102,18 @@ class Sessions(
         active.value?.router?.id?.let(signIns::tryAgain)
     }
 
-    /** The app was opened. */
+    /**
+     * The app was opened: an error from before is looked at again. Android can have started the program hours ago for a
+     * background check, when there was no connection.
+     */
     fun newStart() {
         signIns.newStart()
-        if (_access.value.error is RouterError.Unauthorized) refreshAccess()
+        if (_access.value.error != null) refreshAccess()
+    }
+
+    /** The active router answered a request: "can't reach" from before isn't true any more. */
+    private fun heard(id: String) {
+        if (id == active.value?.router?.id && _access.value.error is RouterError.Unreachable) refreshAccess()
     }
 
     fun clientFor(router: Router): UbusClient =
@@ -117,6 +125,7 @@ class Sessions(
             // Not saved (the phone's secure storage failed, or locked): what was saved before stays, and this client goes on.
             onSecretsChanged = { updated -> runCatching { store.renewSecrets(router.id, updated) } },
             signIn = signIns.of(router.id),
+            onAnswer = { heard(router.id) },
         )
 
     /**

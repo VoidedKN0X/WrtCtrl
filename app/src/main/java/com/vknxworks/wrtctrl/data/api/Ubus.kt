@@ -175,6 +175,8 @@ class UbusClient(
     private val onSecretsChanged: (RouterSecrets) -> Unit = {},
     /** Whether the router refused the saved password: then it isn't sent again by itself. Null while setting up, where you type one. */
     private val signIn: SignIns.SignIn? = null,
+    /** The router answered a call, or refused the sign-in for it. */
+    private val onAnswer: () -> Unit = {},
 ) {
     /**
      * The HTTP client (with the pinned certificate's TLS setup) and the saved login are made on first use
@@ -211,7 +213,15 @@ class UbusClient(
         private set
 
     /** Calls [obj].[method] with [args] and returns its reply (an empty object when it sends none). */
-    suspend fun call(obj: String, method: String, args: JsonObject = EMPTY, write: Boolean = false): JsonObject {
+    suspend fun call(obj: String, method: String, args: JsonObject = EMPTY, write: Boolean = false): JsonObject =
+        try {
+            answered(obj, method, args, write).also { onAnswer() }
+        } catch (e: RouterError.Unauthorized) {
+            onAnswer()
+            throw e
+        }
+
+    private suspend fun answered(obj: String, method: String, args: JsonObject, write: Boolean): JsonObject {
         if (write) {
             if (isReadOnly()) throw RouterError.ReadOnly()
             if (!WriteGuard.check()) throw RouterError.Cancelled()
