@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **Background checks also run while the internet is down.** They waited for a network that reaches the internet, so your router at home wasn't checked just then. The other side of it: on a Wi-Fi without internet, a server you reach through the internet can now be reported as not reachable. On a Wi-Fi with a sign-in page, such as in a hotel, no check runs until you have signed in there, and "Check now" says so.
 - **A change no longer gets lost on a connection the router has already ended.** Many servers end an unused connection after a few seconds. In 1.15.3, a change right after that could fail, also several times in a row, although the router could be reached and never got it. Now every change gets a new connection. It still goes out only once.
 - **The login of a removed router stays removed.** When a router's answer was still on the way while you removed it, WrtCtrl could write its login back to the phone. It was encrypted and no longer used, but it was still there. That no longer happens, and a login left behind this way is deleted at the next start.
 - **Damaged settings can't open an old lock.** Whoever still used the lock from before the app PIN, the phone's own screen lock, could be let in without it while the settings couldn't be read. Now WrtCtrl asks for the screen lock once at every start until the settings are back. This was found by reading the code.
@@ -19,6 +20,7 @@ Not checked on a phone yet.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - The explanation under a switch in Settings is no longer cut off with large text.
+- A date inside a sentence keeps its capital: "Dec 14" was "dec 14".
 
 ## v1.15.3 (2026-12-26)
 

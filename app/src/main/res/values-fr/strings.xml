@@ -503,6 +503,7 @@
     <string name="last_check_failed">Injoignable %1$s</string>
     <string name="check_now">Vérifier maintenant</string>
     <string name="check_started">Vérification de vos routeurs…</string>
+    <string name="check_sign_in_first">Pas de vérification : connectez-vous d\'abord à ce Wi-Fi.</string>
     <string name="group_push">Push via ntfy</string>
     <string name="push_title">Vérifier quand ntfy envoie un push</string>
     <string name="push_subtitle">Tout envoi à l’adresse push lance aussitôt une vérification</string>

@@ -503,6 +503,7 @@
     <string name="last_check_failed">Nicht erreichbar %1$s</string>
     <string name="check_now">Jetzt prüfen</string>
     <string name="check_started">Deine Router werden geprüft…</string>
+    <string name="check_sign_in_first">Nicht geprüft: Melde dich zuerst in diesem WLAN an.</string>
     <string name="group_push">Push über ntfy</string>
     <string name="push_title">Prüfen, wenn ntfy pusht</string>
     <string name="push_subtitle">Alles, was an die Push-Adresse gesendet wird, startet sofort eine Prüfung</string>

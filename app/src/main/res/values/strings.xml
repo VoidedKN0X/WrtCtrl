@@ -517,6 +517,7 @@
     <string name="last_check_failed">Couldn’t reach it %1$s</string>
     <string name="check_now">Check now</string>
     <string name="check_started">Checking your routers…</string>
+    <string name="check_sign_in_first">Not checked: sign in to this Wi-Fi first.</string>
     <string name="group_push">Push through ntfy</string>
     <string name="push_title">Check when ntfy pushes</string>
     <string name="push_subtitle">Anything posted to the push address starts a check at once</string>

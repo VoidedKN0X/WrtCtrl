@@ -504,6 +504,7 @@
     <string name="last_check_failed">Niet bereikbaar %1$s</string>
     <string name="check_now">Nu controleren</string>
     <string name="check_started">Je routers controleren…</string>
+    <string name="check_sign_in_first">Niet gecontroleerd: meld je eerst aan bij deze wifi.</string>
     <string name="group_push">Push via ntfy</string>
     <string name="push_title">Controleren als ntfy pusht</string>
     <string name="push_subtitle">Alles wat naar het pushadres gestuurd wordt, start meteen een controle</string>
