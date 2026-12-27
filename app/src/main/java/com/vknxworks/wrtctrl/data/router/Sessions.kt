@@ -1,12 +1,14 @@
 package com.vknxworks.wrtctrl.data.router
 
 import com.vknxworks.wrtctrl.data.api.BoardInfo
+import com.vknxworks.wrtctrl.data.api.LookAgain
 import com.vknxworks.wrtctrl.data.api.RouterAcl
 import com.vknxworks.wrtctrl.data.api.RouterError
 import com.vknxworks.wrtctrl.data.api.SignIns
 import com.vknxworks.wrtctrl.data.api.UbusClient
 import com.vknxworks.wrtctrl.data.api.board
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -113,8 +115,14 @@ class Sessions(
 
     /** The active router answered a request: "can't reach" from before isn't true any more. */
     private fun heard(id: String) {
-        if (id == active.value?.router?.id && _access.value.error is RouterError.Unreachable) refreshAccess()
+        if (!unreachable(id)) return
+        // Answers come on several threads at once; one after the other, the second sees that the first already looks.
+        scope.launch(Dispatchers.Main) { lookAgain.heard(unreachable(id)) { refreshAccess() } }
     }
+
+    private val lookAgain = LookAgain()
+
+    private fun unreachable(id: String) = id == active.value?.router?.id && _access.value.error is RouterError.Unreachable
 
     fun clientFor(router: Router): UbusClient =
         UbusClient(
