@@ -30,6 +30,8 @@ import com.vknxworks.wrtctrl.container
 import com.vknxworks.wrtctrl.data.api.WgInstance
 import com.vknxworks.wrtctrl.data.api.WgPeerConfig
 import com.vknxworks.wrtctrl.data.api.interfaces
+import com.vknxworks.wrtctrl.data.api.now
+import com.vknxworks.wrtctrl.data.api.uciFresh
 import com.vknxworks.wrtctrl.data.api.uciSet
 import com.vknxworks.wrtctrl.data.api.wireguardInstances
 import com.vknxworks.wrtctrl.data.api.wireguardPeers
@@ -101,7 +103,7 @@ fun WireGuardScreen() {
                             if (!canEdit) return@GroupSwitch
                             scope.launch {
                                 c.changes.apply(client, context.getString(if (on) R.string.change_wg_peer_on else R.string.change_wg_peer_off, name)) {
-                                    uciSet("network", p.section, mapOf("disabled" to if (on) "0" else "1"))
+                                    uciSet("network", uciFresh("network", "wireguard_${p.iface}").now(p).name, mapOf("disabled" to if (on) "0" else "1"))
                                 }
                                 data.refresh()
                             }

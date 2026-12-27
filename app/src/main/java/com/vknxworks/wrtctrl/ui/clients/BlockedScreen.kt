@@ -36,7 +36,7 @@ import com.vknxworks.wrtctrl.data.router.BlockRule
 import com.vknxworks.wrtctrl.data.router.BlockRules
 import com.vknxworks.wrtctrl.data.router.NetClient
 import com.vknxworks.wrtctrl.data.router.loadClients
-import com.vknxworks.wrtctrl.data.router.stageBlock
+import com.vknxworks.wrtctrl.data.router.stageBlockAgain
 import com.vknxworks.wrtctrl.data.router.stageUnblock
 import com.vknxworks.wrtctrl.ui.components.ConfirmDialog
 import com.vknxworks.wrtctrl.ui.components.EmptyState
@@ -134,11 +134,10 @@ fun BlockedScreen() {
                 scope.launch {
                     val ok = c.changes.apply(client, context.getString(R.string.change_unblock, name)) { stageUnblock(section) }
                     data.refresh()
-                    val mac = rule.macs.firstOrNull()
-                    if (ok && mac != null) {
+                    if (ok) {
                         val r = snackbar.showSnackbar(context.getString(R.string.unblock_done, name), context.getString(R.string.undo), duration = SnackbarDuration.Long)
                         if (r == SnackbarResult.ActionPerformed) {
-                            c.changes.apply(client, context.getString(R.string.change_block, name)) { stageBlock(mac, rule.label.ifBlank { name }, rule.target, rule.schedule) }
+                            c.changes.apply(client, context.getString(R.string.change_block, name)) { stageBlockAgain(section) }
                             data.refresh()
                         }
                     }

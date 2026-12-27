@@ -65,9 +65,12 @@ import com.vknxworks.wrtctrl.data.router.ClientNote
 import com.vknxworks.wrtctrl.data.router.ClientNotes
 import com.vknxworks.wrtctrl.data.router.Link
 import com.vknxworks.wrtctrl.data.router.NetClient
+import com.vknxworks.wrtctrl.data.router.StaticLeases
 import com.vknxworks.wrtctrl.data.router.loadClients
 import com.vknxworks.wrtctrl.data.router.withStation
 import com.vknxworks.wrtctrl.data.router.stageBlock
+import com.vknxworks.wrtctrl.data.router.stageBlockAgain
+import com.vknxworks.wrtctrl.data.router.stageEditStaticLease
 import com.vknxworks.wrtctrl.data.router.stageRemoveStaticLease
 import com.vknxworks.wrtctrl.data.router.stageStaticLease
 import com.vknxworks.wrtctrl.data.router.stageUnblock
@@ -264,7 +267,10 @@ fun ClientScreen(mac: String) {
             ) { ip, name ->
                 staticDialog = false
                 scope.launch {
-                    c.changes.apply(client, context.getString(R.string.change_static_lease, label)) { stageStaticLease(cl.mac, ip, name, cl.staticLease) }
+                    c.changes.apply(client, context.getString(R.string.change_static_lease, label)) {
+                        val lease = cl.staticLease
+                        if (lease == null) stageStaticLease(cl.mac, ip, name) else stageEditStaticLease(lease, cl.mac, cl.mac, ip, name)
+                    }
                     data.refresh()
                 }
             }
@@ -279,7 +285,7 @@ fun ClientScreen(mac: String) {
                     confirmUnstatic = false
                     val lease = cl.staticLease ?: return@ConfirmDialog
                     scope.launch {
-                        c.changes.apply(client, context.getString(R.string.change_static_lease_removed, label)) { stageRemoveStaticLease(lease) }
+                        c.changes.apply(client, context.getString(R.string.change_static_lease_removed, label)) { stageRemoveStaticLease(lease, cl.mac) }
                         data.refresh()
                     }
                 },
@@ -335,12 +341,15 @@ fun ClientScreen(mac: String) {
                 onConfirm = {
                     confirmUnblock = false
                     scope.launch {
-                        val ok = c.changes.apply(client, context.getString(R.string.change_unblock, label)) { stageUnblock(section) }
+                        val ok = c.changes.apply(client, context.getString(R.string.change_unblock, label)) { stageUnblock(section, cl.mac) }
                         data.refresh()
                         if (ok && rule != null) {
                             val r = snackbar.showSnackbar(context.getString(R.string.unblock_done, label), context.getString(R.string.undo), duration = SnackbarDuration.Long)
                             if (r == SnackbarResult.ActionPerformed) {
-                                c.changes.apply(client, context.getString(R.string.change_block, label)) { stageBlock(cl.mac, rule.label.ifBlank { label }, rule.target, rule.schedule) }
+                                c.changes.apply(client, context.getString(R.string.change_block, label)) {
+                                    // The whole rule comes back as it was, unless it still blocks other devices.
+                                    if (rule.macs.size == 1) stageBlockAgain(section) else stageBlock(cl.mac, rule.label.ifBlank { label }, rule.target, rule.schedule)
+                                }
                                 data.refresh()
                             }
                         }
@@ -428,7 +437,7 @@ fun isHostname(s: String): Boolean = s.isEmpty() || Regex("^[A-Za-z0-9]([A-Za-z0
 @Composable
 fun StaticLeaseDialog(initialIp: String, initialName: String, onDismiss: () -> Unit, onSave: (ip: String, name: String) -> Unit) {
     var ip by remember { mutableStateOf(initialIp) }
-    var name by remember { mutableStateOf(initialName.replace(Regex("[^A-Za-z0-9-]"), "-").trim('-')) }
+    var name by remember { mutableStateOf(StaticLeases.formName(initialName)) }
     val ipOk = isIpv4(ip)
     val nameOk = isHostname(name.trim())
     CtrlDialog(

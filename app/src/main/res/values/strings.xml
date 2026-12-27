@@ -204,6 +204,10 @@
     <string name="error_not_openwrt">%1$s answered, but not like OpenWrt\'s ubus API. Check the address and port: use the one you open LuCI on, not AdGuard Home\'s.</string>
     <string name="error_ubus">The router returned an error (%1$d).</string>
     <string name="error_read_only">This router is in read-only mode, so nothing was changed. Turn read-only mode off to make changes.</string>
+    <string name="error_entry_gone">This entry isn\'t on the router any more, or it was changed there. Nothing was changed now.</string>
+    <string name="error_settings_unreadable">The router didn\'t give these settings in a form WrtCtrl can read. Nothing was changed.</string>
+    <string name="error_has_lease">This device already has a static lease. Nothing was changed.</string>
+    <string name="error_is_blocked">This device is already blocked. Nothing was changed.</string>
     <string name="error_cancelled">Cancelled: the change wasn\'t confirmed with your fingerprint or app PIN.</string>
     <string name="error_cleartext_blocked">Blocked an unencrypted (HTTP) connection to %1$s. WrtCtrl only uses HTTP for a router address you chose it for.</string>
     <string name="error_cleartext_public">%1$s is on the internet and uses plain HTTP. WrtCtrl only connects without encryption to a server on your own network (at home or over a VPN). Use its https:// address.</string>

@@ -63,7 +63,7 @@ object BlockRules {
         val days = parseWeekdays(s.opt("weekdays"))
         return BlockRule(
             section = s.name,
-            macs = s.list("src_mac").map(::normMac).filter { it.isNotBlank() },
+            macs = s.words("src_mac").map(::normMac).filter { it.isNotBlank() },
             label = s.opt("name").removePrefix(BLOCK_RULE_PREFIX),
             target = if (s.opt("target").equals("DROP", ignoreCase = true)) BlockTarget.DROP else BlockTarget.REJECT,
             enabled = s.flag("enabled", true),
@@ -172,10 +172,20 @@ object BlockRules {
         }
     }
 
-    /** Removing a block. Refuses any rule that isn't WrtCtrl's. */
-    fun unblockOps(rule: UciSection): List<UciOp> {
+    /**
+     * Removing a block. Refuses any rule that isn't WrtCtrl's. With a [mac], the other devices of a rule that blocks
+     * several stay blocked.
+     */
+    fun unblockOps(rule: UciSection, mac: String? = null): List<UciOp> {
         requireOurs(rule)
-        return listOf(UciOp.Delete("firewall", rule.name))
+        val left = rule.words("src_mac").filterNot { mac == null || normMac(it) == normMac(mac) }
+        return listOf(if (left.isEmpty()) UciOp.Delete("firewall", rule.name) else UciOp.Set("firewall", rule.name, mapOf("src_mac" to left)))
+    }
+
+    /** Puts a block that was just removed back as it was. */
+    fun againOps(rule: UciSection): List<UciOp> {
+        requireOurs(rule)
+        return listOf(UciOp.Add("firewall", "rule", rule.options))
     }
 
     fun requireOurs(rule: UciSection) {

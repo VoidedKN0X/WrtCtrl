@@ -57,9 +57,11 @@ import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.wrtctrl.R
 import com.vknxworks.wrtctrl.container
+import com.vknxworks.wrtctrl.data.api.UbusClient
 import com.vknxworks.wrtctrl.data.api.UciSection
 import com.vknxworks.wrtctrl.data.api.WifiIface
 import com.vknxworks.wrtctrl.data.api.WifiRadio
+import com.vknxworks.wrtctrl.data.api.uciFresh
 import com.vknxworks.wrtctrl.data.api.uciGet
 import com.vknxworks.wrtctrl.data.api.uciSet
 import com.vknxworks.wrtctrl.data.api.wireless
@@ -112,10 +114,10 @@ fun WifiScreen() {
     }
     val radios = data.value?.radios.orEmpty()
 
-    fun toggle(what: String, section: String, on: Boolean) {
+    fun toggle(what: String, section: suspend UbusClient.() -> String, on: Boolean) {
         val client = active?.client ?: return
         scope.launch {
-            c.changes.apply(client, what) { uciSet("wireless", section, mapOf("disabled" to if (on) "0" else "1")) }
+            c.changes.apply(client, what) { uciSet("wireless", section(), mapOf("disabled" to if (on) "0" else "1")) }
             data.refresh()
         }
     }
@@ -141,7 +143,7 @@ fun WifiScreen() {
                         stringResource(if (r.up && !r.disabled) R.string.state_on else R.string.state_off),
                         checked = !r.disabled,
                         icon = Icons.Outlined.Wifi,
-                    ) { on -> if (canEdit) toggle(context.getString(if (on) R.string.change_radio_on else R.string.change_radio_off, r.name), r.name, on) }
+                    ) { on -> if (canEdit) toggle(context.getString(if (on) R.string.change_radio_on else R.string.change_radio_off, r.name), { r.name }, on) }
                     r.ifaces.forEach { iface ->
                         // Easter egg: a network called "FBI van" (or "FBI Surveillance Van") gets a van.
                         val fbi = iface.ssid.lowercase().let { it.contains("fbi") && it.contains("van") }
@@ -154,7 +156,7 @@ fun WifiScreen() {
                                 if (iface.isGuest) stringResource(R.string.guest_wifi) else null,
                             ).joinToString(" · "),
                             checked = !iface.disabled,
-                        ) { on -> if (canEdit) toggle(context.getString(if (on) R.string.change_ssid_on else R.string.change_ssid_off, iface.ssid), iface.section, on) }
+                        ) { on -> if (canEdit) toggle(context.getString(if (on) R.string.change_ssid_on else R.string.change_ssid_off, iface.ssid), { uciFresh(iface).name }, on) }
                         // A code visitors scan to join: for access points whose password WrtCtrl may read.
                         val section = data.value?.sections?.firstOrNull { it.name == iface.section }
                         if ((iface.mode.isBlank() || iface.mode == "ap") && WifiQr.text(iface.ssid, section?.opt("key").orEmpty(), iface.encryption) != null) {
@@ -183,9 +185,10 @@ fun WifiScreen() {
             val client = active?.client ?: return@WifiEditDialog
             scope.launch {
                 c.changes.apply(client, context.getString(R.string.change_wifi_edit, ssid)) {
-                    val values = mutableMapOf<String, Any>("ssid" to ssid)
-                    if (key != null) values["key"] = key
-                    uciSet("wireless", iface.section, values)
+                    uciSet("wireless", uciFresh(iface).name, buildMap {
+                        if (ssid != iface.ssid) put("ssid", ssid)
+                        if (key != null) put("key", key)
+                    })
                 }
                 data.refresh()
             }

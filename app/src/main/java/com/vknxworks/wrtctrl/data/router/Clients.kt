@@ -1,6 +1,7 @@
 package com.vknxworks.wrtctrl.data.router
 
 import android.content.Context
+import com.vknxworks.wrtctrl.data.api.RouterError
 import com.vknxworks.wrtctrl.data.api.UbusClient
 import com.vknxworks.wrtctrl.data.api.UciSection
 import com.vknxworks.wrtctrl.data.api.Usage
@@ -9,10 +10,8 @@ import com.vknxworks.wrtctrl.data.api.hostHints
 import com.vknxworks.wrtctrl.data.api.neighbours
 import com.vknxworks.wrtctrl.data.api.normMac
 import com.vknxworks.wrtctrl.data.api.stations
+import com.vknxworks.wrtctrl.data.api.uciFresh
 import com.vknxworks.wrtctrl.data.api.uciGet
-import com.vknxworks.wrtctrl.data.api.uciAdd
-import com.vknxworks.wrtctrl.data.api.uciDelete
-import com.vknxworks.wrtctrl.data.api.uciSet
 import com.vknxworks.wrtctrl.data.api.wireless
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -110,7 +109,7 @@ suspend fun loadClients(context: Context, client: UbusClient, routerId: String, 
     hints.forEach { macs += it.mac }
     neigh.forEach { macs += it.mac }
     wifi.forEach { (_, st) -> st.forEach { macs += it.mac } }
-    hosts.forEach { h -> h.list("mac").forEach { m -> normMac(m).takeIf { it.isNotBlank() }?.let { macs += it } } }
+    hosts.forEach { h -> StaticLeases.macs(h).forEach { m -> normMac(m).takeIf { it.isNotBlank() }?.let { macs += it } } }
     macs.remove("")
 
     val stationByMac = wifi.flatMap { (iface, st) -> st.map { it.mac to (iface to it) } }.toMap()
@@ -120,8 +119,8 @@ suspend fun loadClients(context: Context, client: UbusClient, routerId: String, 
             val myLeases = leases.filter { it.mac == mac }
             val hint = hints.firstOrNull { it.mac == mac }
             val myNeigh = neigh.filter { it.mac == mac }
-            val host = hosts.firstOrNull { h -> h.list("mac").any { normMac(it) == mac } }
-            val rule = rules.firstOrNull { r -> BlockRules.isOurs(r) && r.list("src_mac").any { normMac(it) == mac } }
+            val host = hosts.firstOrNull { h -> StaticLeases.has(h, mac) }
+            val rule = rules.firstOrNull { r -> BlockRules.isOurs(r) && r.words("src_mac").any { normMac(it) == mac } }
             val station = stationByMac[mac]
             val v4 = (myLeases.map { it.ip }.filter { '.' in it } + hint?.ipv4.orEmpty() + myNeigh.map { it.ip }.filter { '.' in it } +
                 listOfNotNull(host?.opt("ip")?.ifBlank { null })).distinct()
@@ -154,25 +153,49 @@ suspend fun loadClients(context: Context, client: UbusClient, routerId: String, 
 
 // ---------- Changes to a client (staged; apply with Changes) ----------
 
-/** Makes the lease of [mac] static with [ip] and [name] (a uci dhcp host section), or updates the existing one. */
-suspend fun UbusClient.stageStaticLease(mac: String, ip: String, name: String, existing: UciSection?) {
-    val values = mapOf("name" to name, "mac" to mac, "ip" to ip, "dns" to "1")
-    if (existing != null) uciSet("dhcp", existing.name, values) else uciAdd("dhcp", "host", values)
-}
+// The sections are read again just before each change: a page may be old, or a part of it couldn't be read.
 
-suspend fun UbusClient.stageRemoveStaticLease(section: UciSection) = uciDelete("dhcp", section.name)
+/** Makes the lease of [mac] static with [ip] and [name] (a uci dhcp host section). */
+suspend fun UbusClient.stageStaticLease(mac: String, ip: String, name: String) =
+    stage(StaticLeases.addOps(uciFresh("dhcp", "host"), mac, ip, name))
+
+/** Changes [shown], the static lease with [oldMac] in it. */
+suspend fun UbusClient.stageEditStaticLease(shown: UciSection, oldMac: String, mac: String, ip: String, name: String) =
+    stage(StaticLeases.editOps(uciFresh("dhcp", "host"), shown, oldMac, mac, ip, name))
+
+/** Removes the static lease of [mac] from [shown], or all of [shown] without a [mac]. */
+suspend fun UbusClient.stageRemoveStaticLease(shown: UciSection, mac: String? = null) =
+    stage(StaticLeases.removeOps(uciFresh("dhcp", "host"), shown, mac))
+
+private suspend fun UbusClient.requireNotBlocked(macs: List<String>) {
+    val rules = BlockRules.parseAll(uciFresh("firewall", "rule"))
+    if (macs.any { BlockRules.forMac(rules, it) != null }) throw RouterError.NotAsExpected(RouterError.NotAsExpected.Why.IS_BLOCKED)
+}
 
 /**
  * Blocks [mac] from reaching the internet: a firewall rule from the LAN zone to the WAN zone that
  * refuses everything from that MAC ([target]), all the time or on a [schedule]. The device stays on the
  * local network. See [BlockRules].
  */
-suspend fun UbusClient.stageBlock(mac: String, label: String, target: BlockTarget = BlockTarget.REJECT, schedule: BlockSchedule? = null) =
+suspend fun UbusClient.stageBlock(mac: String, label: String, target: BlockTarget = BlockTarget.REJECT, schedule: BlockSchedule? = null) {
+    requireNotBlocked(listOf(mac))
     stage(BlockRules.blockOps(mac, label, target, schedule))
+}
 
 /** Changes an existing block's target and schedule; only ever WrtCtrl's own rules. */
-suspend fun UbusClient.stageUpdateBlock(rule: UciSection, target: BlockTarget, schedule: BlockSchedule?) =
-    stage(BlockRules.updateOps(rule, target, schedule))
+suspend fun UbusClient.stageUpdateBlock(rule: UciSection, target: BlockTarget, schedule: BlockSchedule?) {
+    BlockRules.requireOurs(rule)
+    stage(BlockRules.updateOps(uciFresh("firewall", rule), target, schedule))
+}
 
-/** Removes a block; refuses any firewall rule whose name doesn't start with [BLOCK_RULE_PREFIX]. */
-suspend fun UbusClient.stageUnblock(rule: UciSection) = stage(BlockRules.unblockOps(rule))
+/** Removes a block, of [mac] only when it's given; refuses any firewall rule whose name doesn't start with [BLOCK_RULE_PREFIX]. */
+suspend fun UbusClient.stageUnblock(rule: UciSection, mac: String? = null) {
+    BlockRules.requireOurs(rule)
+    stage(BlockRules.unblockOps(uciFresh("firewall", rule), mac))
+}
+
+/** Undoes [stageUnblock] of a whole rule. */
+suspend fun UbusClient.stageBlockAgain(rule: UciSection) {
+    requireNotBlocked(rule.words("src_mac"))
+    stage(BlockRules.againOps(rule))
+}

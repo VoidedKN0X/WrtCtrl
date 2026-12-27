@@ -38,8 +38,12 @@ import com.vknxworks.wrtctrl.container
 import com.vknxworks.wrtctrl.data.api.UciSection
 import com.vknxworks.wrtctrl.data.api.uciAdd
 import com.vknxworks.wrtctrl.data.api.uciDelete
+import com.vknxworks.wrtctrl.data.api.uciEnable
+import com.vknxworks.wrtctrl.data.api.uciFresh
 import com.vknxworks.wrtctrl.data.api.uciGet
 import com.vknxworks.wrtctrl.data.api.uciSet
+import com.vknxworks.wrtctrl.data.router.Forward
+import com.vknxworks.wrtctrl.data.router.PortForwards
 import com.vknxworks.wrtctrl.ui.clients.isIpv4
 import com.vknxworks.wrtctrl.ui.components.ConfirmDialog
 import com.vknxworks.wrtctrl.ui.components.CtrlDialog
@@ -55,16 +59,6 @@ import com.vknxworks.wrtctrl.ui.components.rememberRouterData
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
 import kotlinx.coroutines.launch
 
-/** A port forward (firewall redirect) as the form edits it. */
-data class Forward(
-    val section: UciSection?,
-    val name: String,
-    val proto: String,
-    val externalPort: String,
-    val internalIp: String,
-    val internalPort: String,
-)
-
 /** A port (1–65535) or a range like 8000-8010. */
 fun isPortSpec(s: String): Boolean {
     val parts = s.trim().split('-')
@@ -78,7 +72,7 @@ private val PROTOS = listOf("tcp udp", "tcp", "udp")
 
 @Composable
 private fun protoLabel(p: String): String = when (p) {
-    "tcp udp", "tcpudp" -> stringResource(R.string.proto_tcp_udp)
+    "tcp udp" -> stringResource(R.string.proto_tcp_udp)
     "tcp" -> "TCP"
     "udp" -> "UDP"
     else -> p.uppercase()
@@ -124,16 +118,16 @@ fun PortForwardsScreen() {
                 Group(name) {
                     GroupSwitch(
                         stringResource(R.string.forward_summary, r.opt("src_dport").ifBlank { "*" }, target),
-                        listOf(protoLabel(r.opt("proto", "tcp udp")), stringResource(R.string.forward_zones, r.opt("src", "wan"), r.opt("dest", "lan"))).joinToString(" · "),
+                        listOf(protoLabel(PortForwards.of(r).proto), stringResource(R.string.forward_zones, r.opt("src", "wan"), r.opt("dest", "lan"))).joinToString(" · "),
                         checked = enabled,
                     ) { on ->
                         if (canEdit) applyChange(context.getString(if (on) R.string.change_forward_on else R.string.change_forward_off, name)) {
-                            uciSet("firewall", r.name, mapOf("enabled" to if (on) "1" else "0"))
+                            uciEnable("firewall", r, on)
                         }
                     }
                     if (canEdit) {
                         GroupRow(stringResource(R.string.forward_edit), icon = Icons.Outlined.Edit, showChevron = true, onClick = {
-                            editing = Forward(r, r.opt("name"), r.opt("proto", "tcp udp"), r.opt("src_dport"), r.opt("dest_ip"), r.opt("dest_port"))
+                            editing = PortForwards.of(r)
                         })
                         GroupRow(stringResource(R.string.forward_delete), icon = Icons.Outlined.Delete, iconTint = CtrlColors.Error, titleColor = CtrlColors.Error, onClick = { deleting = r })
                     }
@@ -151,19 +145,15 @@ fun PortForwardsScreen() {
     editing?.let { f ->
         ForwardDialog(f, onDismiss = { editing = null }) { out ->
             editing = null
-            val values = mapOf(
-                "name" to out.name,
-                "src" to "wan",
-                "src_dport" to out.externalPort,
-                "dest" to "lan",
-                "dest_ip" to out.internalIp,
-                "dest_port" to out.internalPort.ifBlank { out.externalPort },
-                "proto" to out.proto,
-                "target" to "DNAT",
-            )
             val section = f.section
             applyChange(context.getString(if (section == null) R.string.change_forward_added else R.string.change_forward_changed, out.name)) {
-                if (section == null) uciAdd("firewall", "redirect", values + ("enabled" to "1")) else uciSet("firewall", section.name, values)
+                if (section == null) {
+                    uciAdd("firewall", "redirect", PortForwards.values(out))
+                } else {
+                    val changes = PortForwards.changes(out, section)
+                    val now = uciFresh("firewall", section)
+                    if (changes.isNotEmpty()) uciSet("firewall", now.name, changes)
+                }
             }
         }
     }
@@ -176,7 +166,7 @@ fun PortForwardsScreen() {
             onDismiss = { deleting = null },
             onConfirm = {
                 deleting = null
-                applyChange(context.getString(R.string.change_forward_removed, name)) { uciDelete("firewall", r.name) }
+                applyChange(context.getString(R.string.change_forward_removed, name)) { uciDelete("firewall", uciFresh("firewall", r).name) }
             },
         )
     }
@@ -185,7 +175,7 @@ fun PortForwardsScreen() {
 @Composable
 private fun ForwardDialog(f: Forward, onDismiss: () -> Unit, onSave: (Forward) -> Unit) {
     var name by remember { mutableStateOf(f.name) }
-    var proto by remember { mutableStateOf(if (f.proto == "tcpudp") "tcp udp" else f.proto) }
+    var proto by remember { mutableStateOf(f.proto) }
     var ext by remember { mutableStateOf(f.externalPort) }
     var ip by remember { mutableStateOf(f.internalIp) }
     var port by remember { mutableStateOf(f.internalPort) }

@@ -231,10 +231,18 @@ class UbusClient(
         if (signIn?.isRefused == true) throw RouterError.Unauthorized(null)
     }
 
+    /**
+     * For a change that has to read something first: the PIN is asked before that, not between reading and writing,
+     * and in read-only mode nothing is asked at all.
+     */
+    suspend fun beforeChange() {
+        if (isReadOnly()) throw RouterError.ReadOnly()
+        if (!WriteGuard.check()) throw RouterError.Cancelled()
+    }
+
     private suspend fun answered(obj: String, method: String, args: JsonObject, write: Boolean): JsonObject {
         if (write) {
-            if (isReadOnly()) throw RouterError.ReadOnly()
-            if (!WriteGuard.check()) throw RouterError.Cancelled()
+            beforeChange()
         }
         acl?.let { if (!it.canCall(obj, method)) throw RouterError.Forbidden("$obj.$method") }
         warm()

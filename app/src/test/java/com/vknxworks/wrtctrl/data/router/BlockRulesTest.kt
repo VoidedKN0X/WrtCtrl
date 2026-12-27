@@ -155,13 +155,13 @@ class BlockRulesTest {
     fun stagingSendsTheRightUbusCalls() = runBlocking {
         fake().use { ubus ->
             val client = ubus.client()
-            client.stageBlock("aa:bb:cc:dd:ee:ff", "TV", BlockTarget.DROP, BlockSchedule(LocalTime.of(22, 0), LocalTime.of(7, 0), setOf(DayOfWeek.SATURDAY)))
+            client.stageBlock("02:00:00:00:00:0a", "TV", BlockTarget.DROP, BlockSchedule(LocalTime.of(22, 0), LocalTime.of(7, 0), setOf(DayOfWeek.SATURDAY)))
             val add = ubus.callsTo("uci", "add").single()
             assertEquals("firewall", add.args.str("config"))
             assertEquals("rule", add.args.str("type"))
             val values = add.args["values"] as kotlinx.serialization.json.JsonObject
             assertEquals("WrtCtrl block TV", values.str("name"))
-            assertEquals("AA:BB:CC:DD:EE:FF", values.str("src_mac"))
+            assertEquals("02:00:00:00:00:0A", values.str("src_mac"))
             assertEquals("DROP", values.str("target"))
             assertEquals("Sat", values.str("weekdays"))
 

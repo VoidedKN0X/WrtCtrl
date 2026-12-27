@@ -192,6 +192,10 @@
     <string name="error_not_openwrt">%1$s antwoordde, maar niet zoals de ubus-API van OpenWrt. Controleer het adres en de poort: gebruik die waarop je LuCI opent, niet die van AdGuard Home.</string>
     <string name="error_ubus">De router gaf een fout terug (%1$d).</string>
     <string name="error_read_only">Deze router staat in alleen-lezenmodus, dus er is niets veranderd. Zet de alleen-lezenmodus uit om iets te wijzigen.</string>
+    <string name="error_entry_gone">Dit item staat niet meer op de router, of het is daar gewijzigd. Er is nu niets veranderd.</string>
+    <string name="error_settings_unreadable">De router gaf deze instellingen niet in een vorm die WrtCtrl kan lezen. Er is niets veranderd.</string>
+    <string name="error_has_lease">Dit apparaat heeft al een vaste lease. Er is niets veranderd.</string>
+    <string name="error_is_blocked">Dit apparaat is al geblokkeerd. Er is niets veranderd.</string>
     <string name="error_cancelled">Geannuleerd: de wijziging is niet bevestigd met je vingerafdruk of app-pincode.</string>
     <string name="error_cleartext_blocked">Een onversleutelde (HTTP-)verbinding met %1$s is geblokkeerd. WrtCtrl gebruikt alleen HTTP voor een routeradres waarvoor je dat zelf koos.</string>
     <string name="error_cleartext_public">%1$s staat op het internet en gebruikt gewoon HTTP. WrtCtrl maakt alleen zonder versleuteling verbinding met een server op je eigen netwerk (thuis of via een VPN). Gebruik het https://-adres.</string>

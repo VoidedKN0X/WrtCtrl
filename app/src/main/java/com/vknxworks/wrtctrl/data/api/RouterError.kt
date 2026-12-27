@@ -61,6 +61,23 @@ sealed class RouterError(val detail: String? = null, cause: Throwable? = null) :
     /** The user cancelled the fingerprint or PIN check before a change; nothing was sent. */
     class Cancelled : RouterError(null)
 
+    /** What's on the router isn't what this change was made for, so nothing was changed. [why] says what is different. */
+    class NotAsExpected(val why: Why) : RouterError(null) {
+        enum class Why {
+            /** The entry isn't there any more, or it was changed meanwhile. */
+            GONE,
+
+            /** The router answered, but not with settings WrtCtrl can read. */
+            UNREADABLE,
+
+            /** The device has a static lease already. */
+            HAS_LEASE,
+
+            /** The device is blocked already. */
+            IS_BLOCKED,
+        }
+    }
+
     /** Any other ubus error status (not found, invalid argument, …) with its numeric [code]. */
     class Ubus(val code: Int, detail: String?) : RouterError(detail)
 

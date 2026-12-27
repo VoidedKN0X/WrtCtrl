@@ -132,7 +132,8 @@ fun SystemScreen() {
             // The chosen file may be an earlier backup: it's only opened once the new one is here, whole and checked.
             var opened = false
             try {
-                // Android can end the app behind the file page: then the router's sign-in is there a moment later.
+                // Android can end the app behind the file page: then the router's sign-in is there a moment after the PIN, however long that takes.
+                AppLock.state.first { it == AppLock.State.UNLOCKED }
                 val client = active?.client ?: withTimeoutOrNull(SIGN_IN_READ_MS) { c.sessions.active.filterNotNull().first() }?.client ?: throw IOException("no router")
                 val bytes = BackupCopy.with(context.noBackupFilesDir, { client.downloadBackup(it) }) { copy ->
                     opened = true

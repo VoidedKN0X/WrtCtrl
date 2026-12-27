@@ -191,6 +191,10 @@
     <string name="error_not_openwrt">%1$s hat geantwortet, aber nicht wie die ubus-API von OpenWrt. Prüfe Adresse und Port: Nimm den, auf dem du LuCI öffnest, nicht den von AdGuard Home.</string>
     <string name="error_ubus">Der Router hat einen Fehler gemeldet (%1$d).</string>
     <string name="error_read_only">Dieser Router ist im Nur-Lesen-Modus, daher wurde nichts geändert. Schalte den Nur-Lesen-Modus aus, um Änderungen vorzunehmen.</string>
+    <string name="error_entry_gone">Dieser Eintrag ist nicht mehr auf dem Router, oder er wurde dort geändert. Jetzt wurde nichts geändert.</string>
+    <string name="error_settings_unreadable">Der Router hat diese Einstellungen nicht in einer Form geliefert, die WrtCtrl lesen kann. Es wurde nichts geändert.</string>
+    <string name="error_has_lease">Dieses Gerät hat schon eine statische Lease. Es wurde nichts geändert.</string>
+    <string name="error_is_blocked">Dieses Gerät ist schon blockiert. Es wurde nichts geändert.</string>
     <string name="error_cancelled">Abgebrochen: Die Änderung wurde nicht mit Fingerabdruck oder App-PIN bestätigt.</string>
     <string name="error_cleartext_blocked">Eine unverschlüsselte (HTTP-)Verbindung zu %1$s wurde blockiert. WrtCtrl verwendet HTTP nur für eine Router-Adresse, für die du es gewählt hast.</string>
     <string name="error_cleartext_public">%1$s liegt im Internet und verwendet unverschlüsseltes HTTP. WrtCtrl verbindet sich ohne Verschlüsselung nur mit einem Server in deinem eigenen Netzwerk (zu Hause oder über ein VPN). Verwende die https://-Adresse.</string>
@@ -550,7 +554,7 @@
     <string name="nt_wan_up_title">%1$s: WAN ist wieder aktiv</string>
     <string name="nt_wan_up_text">Öffentliche Adresse %1$s</string>
     <string name="nt_new_device_title">Neues Gerät auf %2$s: %1$s</string>
-    <string name="lock_background">Hintergrundprüfungen bei Sperre</string>
+    <string name="lock_background">Hintergrund­prüfungen bei Sperre</string>
     <string name="lock_background_subtitle">Benachrichtigungen funktionieren weiter, während WrtCtrl gesperrt ist; deine Router-Zugangsdaten sind dann nur mit dem Android Keystore verschlüsselt</string>
     <string name="shortcut_clients">Clients</string>
     <string name="shortcut_clients_long">Verbundene Geräte</string>

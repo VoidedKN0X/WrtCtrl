@@ -38,11 +38,14 @@ import com.vknxworks.wrtctrl.data.api.UciSection
 import com.vknxworks.wrtctrl.data.api.dhcpLeases
 import com.vknxworks.wrtctrl.data.api.dhcpOptionCode
 import com.vknxworks.wrtctrl.data.api.isDhcpOption
-import com.vknxworks.wrtctrl.data.api.uciDelete
-import com.vknxworks.wrtctrl.data.api.uciSet
 import com.vknxworks.wrtctrl.data.api.normMac
+import com.vknxworks.wrtctrl.data.api.uciFresh
 import com.vknxworks.wrtctrl.data.api.uciGet
+import com.vknxworks.wrtctrl.data.router.DhcpOptions
 import com.vknxworks.wrtctrl.data.router.Oui
+import com.vknxworks.wrtctrl.data.router.StaticLeases
+import com.vknxworks.wrtctrl.data.router.stage
+import com.vknxworks.wrtctrl.data.router.stageEditStaticLease
 import com.vknxworks.wrtctrl.data.router.stageRemoveStaticLease
 import com.vknxworks.wrtctrl.data.router.stageStaticLease
 import com.vknxworks.wrtctrl.ui.clients.isHostname
@@ -100,12 +103,12 @@ fun DhcpScreen() {
             Group(stringResource(R.string.dhcp_static), footer = stringResource(if (canEdit) R.string.dhcp_static_footer else R.string.not_allowed_here)) {
                 if (d.hosts.isEmpty()) GroupRow(stringResource(R.string.dhcp_static_none))
                 d.hosts.forEach { h ->
-                    val mac = h.list("mac").joinToString(", ")
+                    val mac = StaticLeases.macs(h).joinToString(", ")
                     GroupRow(
                         h.opt("name").ifBlank { mac },
                         listOf(h.opt("ip").ifBlank { "—" }, mac).joinToString(" · "),
                         icon = Icons.Outlined.PushPin,
-                        onClick = if (canEdit) ({ editing = HostEdit(h, h.list("mac").firstOrNull().orEmpty(), h.opt("ip"), h.opt("name")) }) else null,
+                        onClick = if (canEdit) ({ editing = HostEdit(h, StaticLeases.macs(h).firstOrNull().orEmpty(), h.opt("ip"), h.opt("name")) }) else null,
                         trailing = if (canEdit) ({ IconButton(onClick = { deleting = h }) { Icon(Icons.Outlined.Delete, stringResource(R.string.remove), tint = CtrlColors.Error) } }) else null,
                     )
                 }
@@ -114,7 +117,7 @@ fun DhcpScreen() {
             Group(stringResource(R.string.dhcp_leases, d.leases.size)) {
                 if (d.leases.isEmpty()) GroupRow(stringResource(R.string.dhcp_leases_none))
                 d.leases.sortedBy { it.hostname.lowercase() }.forEach { l ->
-                    val static = d.hosts.any { h -> h.list("mac").any { normMac(it) == l.mac } }
+                    val static = d.hosts.any { h -> StaticLeases.has(h, l.mac) }
                     GroupRow(
                         l.hostname.ifBlank { Oui.vendor(context, l.mac) ?: l.mac },
                         listOfNotNull(
@@ -165,7 +168,9 @@ fun DhcpScreen() {
             editing = null
             if (client == null) return@HostDialog
             scope.launch {
-                c.changes.apply(client, context.getString(R.string.change_static_lease, name.ifBlank { mac })) { stageStaticLease(mac, ip, name, e.section) }
+                c.changes.apply(client, context.getString(R.string.change_static_lease, name.ifBlank { mac })) {
+                    if (e.section == null) stageStaticLease(mac, ip, name) else stageEditStaticLease(e.section, e.mac, mac, ip, name)
+                }
                 data.refresh()
             }
         }
@@ -177,7 +182,7 @@ fun DhcpScreen() {
             if (client == null) return@OptionDialog
             scope.launch {
                 c.changes.apply(client, context.getString(R.string.change_dhcp_option_added, option, pool)) {
-                    uciSet("dhcp", p.name, mapOf("dhcp_option" to (p.list("dhcp_option") + option).distinct()))
+                    stage(DhcpOptions.addOps(uciFresh("dhcp", p), option))
                 }
                 data.refresh()
             }
@@ -195,8 +200,7 @@ fun DhcpScreen() {
                 if (client == null) return@ConfirmDialog
                 scope.launch {
                     c.changes.apply(client, context.getString(R.string.change_dhcp_option_removed, option, pool)) {
-                        val left = p.list("dhcp_option") - option
-                        if (left.isEmpty()) uciDelete("dhcp", p.name, listOf("dhcp_option")) else uciSet("dhcp", p.name, mapOf("dhcp_option" to left))
+                        stage(DhcpOptions.removeOps(uciFresh("dhcp", p), option))
                     }
                     data.refresh()
                 }
@@ -206,7 +210,7 @@ fun DhcpScreen() {
     deleting?.let { h ->
         ConfirmDialog(
             title = stringResource(R.string.client_static_remove),
-            body = stringResource(R.string.client_static_remove_body, h.opt("name").ifBlank { h.list("mac").joinToString() }),
+            body = stringResource(R.string.client_static_remove_body, h.opt("name").ifBlank { StaticLeases.macs(h).joinToString() }),
             confirmLabel = stringResource(R.string.remove),
             onDismiss = { deleting = null },
             onConfirm = {
@@ -255,7 +259,7 @@ private fun OptionDialog(pool: String, onDismiss: () -> Unit, onSave: (String) -
 private fun HostDialog(e: HostEdit, onDismiss: () -> Unit, onSave: (mac: String, ip: String, name: String) -> Unit) {
     var mac by remember { mutableStateOf(e.mac) }
     var ip by remember { mutableStateOf(e.ip) }
-    var name by remember { mutableStateOf(e.name.replace(Regex("[^A-Za-z0-9-]"), "-").trim('-')) }
+    var name by remember { mutableStateOf(StaticLeases.formName(e.name)) }
     val macOk = normMac(mac).isNotEmpty()
     val ipOk = isIpv4(ip)
     val nameOk = isHostname(name.trim())

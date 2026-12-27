@@ -44,6 +44,7 @@ import com.vknxworks.wrtctrl.data.api.isDnsName
 import com.vknxworks.wrtctrl.data.api.isIpv6
 import com.vknxworks.wrtctrl.data.api.uciAdd
 import com.vknxworks.wrtctrl.data.api.uciDelete
+import com.vknxworks.wrtctrl.data.api.uciFresh
 import com.vknxworks.wrtctrl.data.api.uciGet
 import com.vknxworks.wrtctrl.data.api.uciSet
 import com.vknxworks.wrtctrl.ui.clients.isIpv4
@@ -133,7 +134,13 @@ fun HostnamesScreen() {
                         val values = mapOf("name" to name.trim(), "ip" to ip.trim())
                         val section = e.section
                         applyChange(context.getString(if (section == null) R.string.change_hostname_added else R.string.change_hostname_changed, name.trim())) {
-                            if (section == null) uciAdd("dhcp", "domain", values) else uciSet("dhcp", section.name, values)
+                            if (section == null) {
+                                uciAdd("dhcp", "domain", values)
+                            } else {
+                                val changes = values.filter { (k, v) -> v != section.opt(k) }
+                                val now = uciFresh("dhcp", section)
+                                if (changes.isNotEmpty()) uciSet("dhcp", now.name, changes)
+                            }
                         }
                     },
                     enabled = nameOk && ipOk,
@@ -151,7 +158,7 @@ fun HostnamesScreen() {
             onDismiss = { deleting = null },
             onConfirm = {
                 deleting = null
-                applyChange(context.getString(R.string.change_hostname_removed, name)) { uciDelete("dhcp", h.name) }
+                applyChange(context.getString(R.string.change_hostname_removed, name)) { uciDelete("dhcp", uciFresh("dhcp", h).name) }
             },
         )
     }

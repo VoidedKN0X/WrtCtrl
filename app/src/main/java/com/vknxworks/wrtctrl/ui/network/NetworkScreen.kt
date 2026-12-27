@@ -42,6 +42,8 @@ import com.vknxworks.wrtctrl.container
 import com.vknxworks.wrtctrl.data.api.UbusClient
 import com.vknxworks.wrtctrl.data.api.WifiIface
 import com.vknxworks.wrtctrl.data.api.features
+import com.vknxworks.wrtctrl.data.api.now
+import com.vknxworks.wrtctrl.data.api.uciFresh
 import com.vknxworks.wrtctrl.data.api.uciSet
 import com.vknxworks.wrtctrl.data.api.wireless
 import com.vknxworks.wrtctrl.ui.components.ADCTRL
@@ -79,7 +81,8 @@ suspend fun UbusClient.guestNetworks(): List<WifiIface> =
 suspend fun switchGuest(context: Context, client: UbusClient, guests: List<WifiIface>, on: Boolean): Boolean {
     val what = context.getString(if (on) R.string.change_guest_on else R.string.change_guest_off)
     return context.container.changes.apply(client, what) {
-        guests.forEach { uciSet("wireless", it.section, mapOf("disabled" to if (on) "0" else "1")) }
+        val now = uciFresh("wireless", "wifi-iface")
+        guests.map { now.now(it).name }.forEach { uciSet("wireless", it, mapOf("disabled" to if (on) "0" else "1")) }
     }
 }
 

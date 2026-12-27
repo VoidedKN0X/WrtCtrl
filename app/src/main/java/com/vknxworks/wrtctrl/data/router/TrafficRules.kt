@@ -109,6 +109,28 @@ object TrafficRules {
         put("target", r.target)
     }
 
+    /** What an edit sends: only what [r] has other than [shown], the rule the form was opened with. [now] is the rule on the router. */
+    fun editOps(r: TrafficRule, shown: UciSection, now: UciSection): List<UciOp> {
+        val was = of(shown)
+        fun ports(x: TrafficRule) = if (hasPorts(x.proto)) words(x.destPort) else emptyList()
+        val changed = buildSet {
+            if (r.name.trim() != was.name) add("name")
+            if (r.src != was.src) add("src")
+            if (r.dest != was.dest) add("dest")
+            if (r.proto != was.proto) { add("proto"); add("icmp_type") }
+            if (words(r.srcIp) != words(was.srcIp)) add("src_ip")
+            if (words(r.destIp) != words(was.destIp)) add("dest_ip")
+            if (ports(r) != ports(was)) add("dest_port")
+            if (r.target != was.target) add("target")
+        }
+        val set = values(r).filterKeys { it in changed }
+        val gone = cleared(r, now).filter { it in changed }
+        return buildList {
+            if (set.isNotEmpty()) add(UciOp.Set("firewall", now.name, set))
+            if (gone.isNotEmpty()) add(UciOp.Delete("firewall", now.name, gone))
+        }
+    }
+
     /** The options an edited rule must lose because [r] leaves them empty. */
     fun cleared(r: TrafficRule, old: UciSection): List<String> {
         val kept = values(r).keys

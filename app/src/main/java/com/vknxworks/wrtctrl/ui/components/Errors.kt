@@ -17,6 +17,14 @@ fun errorMessage(context: Context, e: Throwable, host: String): String {
         is RouterError.NotOpenWrt -> context.getString(R.string.error_not_openwrt, host)
         is RouterError.Ubus -> context.getString(R.string.error_ubus, e.code)
         is RouterError.ReadOnly -> context.getString(R.string.error_read_only)
+        is RouterError.NotAsExpected -> context.getString(
+            when (e.why) {
+                RouterError.NotAsExpected.Why.GONE -> R.string.error_entry_gone
+                RouterError.NotAsExpected.Why.UNREADABLE -> R.string.error_settings_unreadable
+                RouterError.NotAsExpected.Why.HAS_LEASE -> R.string.error_has_lease
+                RouterError.NotAsExpected.Why.IS_BLOCKED -> R.string.error_is_blocked
+            },
+        )
         is RouterError.Cancelled -> context.getString(R.string.error_cancelled)
         is RouterError.CleartextBlocked -> context.getString(R.string.error_cleartext_blocked, e.host)
         is RouterError.CleartextPublic -> context.getString(R.string.error_cleartext_public, e.host)

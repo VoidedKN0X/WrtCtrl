@@ -71,6 +71,11 @@ suspend fun UbusClient.wireguardPeers(iface: String): List<WgPeerConfig> =
         WgPeerConfig(it.name, iface, it.opt("description"), it.opt("public_key"), it.flag("disabled"), it.list("allowed_ips"))
     }
 
+/** The section of a peer shown on a page, when it still is that peer: these sections have no name of their own (see Uci.kt). */
+@JvmName("peerNow")
+internal fun List<UciSection>.now(shown: WgPeerConfig): UciSection =
+    firstOrNull { it.name == shown.section && it.opt("public_key") == shown.publicKey } ?: throw RouterError.NotAsExpected(RouterError.NotAsExpected.Why.GONE)
+
 // ---------- Dynamic DNS ----------
 
 data class DdnsService(

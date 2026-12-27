@@ -191,6 +191,10 @@
     <string name="error_not_openwrt">%1$s a répondu, mais pas comme l’API ubus d’OpenWrt. Vérifiez l’adresse et le port : utilisez celui sur lequel vous ouvrez LuCI, pas celui d’AdGuard Home.</string>
     <string name="error_ubus">Le routeur a renvoyé une erreur (%1$d).</string>
     <string name="error_read_only">Ce routeur est en mode lecture seule : rien n’a été modifié. Désactivez le mode lecture seule pour faire des modifications.</string>
+    <string name="error_entry_gone">Cette entrée n’est plus sur le routeur, ou elle y a été modifiée. Rien n’a été changé cette fois.</string>
+    <string name="error_settings_unreadable">Le routeur n’a pas donné ces réglages sous une forme que WrtCtrl peut lire. Rien n’a été changé.</string>
+    <string name="error_has_lease">Cet appareil a déjà un bail statique. Rien n’a été changé.</string>
+    <string name="error_is_blocked">Cet appareil est déjà bloqué. Rien n’a été changé.</string>
     <string name="error_cancelled">Annulé : la modification n’a pas été confirmée avec votre empreinte ou le code PIN de l’appli.</string>
     <string name="error_cleartext_blocked">Une connexion non chiffrée (HTTP) vers %1$s a été bloquée. WrtCtrl n’utilise HTTP que pour une adresse de routeur pour laquelle vous l’avez choisi.</string>
     <string name="error_cleartext_public">%1$s se trouve sur Internet et utilise HTTP sans chiffrement. WrtCtrl ne se connecte sans chiffrement qu\'à un serveur de votre propre réseau (à la maison ou via un VPN). Utilisez son adresse https://.</string>

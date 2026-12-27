@@ -53,8 +53,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.wrtctrl.container
 import com.vknxworks.wrtctrl.data.api.UciSection
+import com.vknxworks.wrtctrl.data.api.uciEnable
+import com.vknxworks.wrtctrl.data.api.uciFresh
 import com.vknxworks.wrtctrl.data.api.uciGet
-import com.vknxworks.wrtctrl.data.api.uciSet
+import com.vknxworks.wrtctrl.data.router.stage
 import com.vknxworks.wrtctrl.ui.components.GroupSwitch
 import kotlinx.coroutines.launch
 
@@ -171,7 +173,7 @@ fun FirewallScreen() {
                         if (!canEdit) return@GroupSwitch
                         scope.launch {
                             c.changes.apply(client, context.getString(if (on) R.string.change_rule_on else R.string.change_rule_off, name)) {
-                                uciSet("firewall", r.name, mapOf("enabled" to if (on) "1" else "0"))
+                                uciEnable("firewall", r, on)
                             }
                             data.refresh()
                         }
@@ -223,14 +225,11 @@ private fun RuleEditing(
             onDelete = if (section != null) ({ onEditing(null); onDeleting(section) }) else null,
         ) { out ->
             onEditing(null)
-            val values = TrafficRules.values(out)
             if (section == null) {
-                applyChange(context.getString(R.string.change_rule_added, out.name.trim())) { uciAdd("firewall", "rule", values + ("enabled" to "1")) }
+                applyChange(context.getString(R.string.change_rule_added, out.name.trim())) { uciAdd("firewall", "rule", TrafficRules.values(out) + ("enabled" to "1")) }
             } else {
-                val gone = TrafficRules.cleared(out, section)
                 applyChange(context.getString(R.string.change_rule_changed, out.name.trim())) {
-                    uciSet("firewall", section.name, values)
-                    if (gone.isNotEmpty()) uciDelete("firewall", section.name, gone)
+                    stage(TrafficRules.editOps(out, section, uciFresh("firewall", section)))
                 }
             }
         }
@@ -244,7 +243,7 @@ private fun RuleEditing(
             onDismiss = { onDeleting(null) },
             onConfirm = {
                 onDeleting(null)
-                applyChange(context.getString(R.string.change_rule_removed, name)) { uciDelete("firewall", r.name) }
+                applyChange(context.getString(R.string.change_rule_removed, name)) { uciDelete("firewall", uciFresh("firewall", r).name) }
             },
         )
     }
