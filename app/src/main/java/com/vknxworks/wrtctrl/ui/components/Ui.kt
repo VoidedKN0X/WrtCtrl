@@ -230,7 +230,7 @@ private fun RowIcon(icon: ImageVector, tint: Color) {
 @Composable
 private fun RowTexts(title: String, subtitle: String?, titleColor: Color, modifier: Modifier, subtitleLines: Int = 3) {
     Column(modifier) {
-        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 4, overflow = TextOverflow.Ellipsis)
         if (!subtitle.isNullOrBlank()) {
             Text(
                 subtitle,
