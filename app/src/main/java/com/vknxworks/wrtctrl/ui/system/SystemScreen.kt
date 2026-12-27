@@ -71,14 +71,18 @@ import com.vknxworks.wrtctrl.ui.nav.PackagesRoute
 import com.vknxworks.wrtctrl.ui.nav.ServicesRoute
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
 import com.vknxworks.wrtctrl.ui.theme.Gutter
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** One optional package: what it unlocks in WrtCtrl. */
 private fun OptionalPackage.unlocks(): Int = when (this) {
@@ -86,6 +90,9 @@ private fun OptionalPackage.unlocks(): Int = when (this) {
     OptionalPackage.ETHERWAKE -> R.string.opt_etherwake
     OptionalPackage.COLLECTD -> R.string.opt_collectd
 }
+
+/** How long a chosen file waits for the router's sign-in to be read. */
+private const val SIGN_IN_READ_MS = 15_000L
 
 /** That no backup was saved, and why. */
 private fun backupFailure(context: Context, e: Exception, host: String): String = context.getString(
@@ -120,12 +127,13 @@ fun SystemScreen() {
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
 
     val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gzip")) { uri ->
-        val client = active?.client
-        if (uri == null || client == null) return@rememberLauncherForActivityResult
+        if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             // The chosen file may be an earlier backup: it's only opened once the new one is here, whole and checked.
             var opened = false
             try {
+                // Android can end the app behind the file page: then the router's sign-in is there a moment later.
+                val client = active?.client ?: withTimeoutOrNull(SIGN_IN_READ_MS) { c.sessions.active.filterNotNull().first() }?.client ?: throw IOException("no router")
                 val bytes = BackupCopy.with(context.noBackupFilesDir, { client.downloadBackup(it) }) { copy ->
                     opened = true
                     runCatching { ChosenFile.write(context.contentResolver, uri) { out -> copy.inputStream().use { it.copyTo(out) } } }

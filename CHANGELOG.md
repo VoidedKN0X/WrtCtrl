@@ -22,6 +22,7 @@ Not checked on a phone yet.
 - The explanation under a switch in Settings is no longer cut off with large text.
 - A date inside a sentence keeps its capital: "Dec 14" was "dec 14".
 - A long name of a setting isn't cut off after two lines any more with large text.
+- A router backup is saved also when Android ends WrtCtrl behind its file page. That could leave an empty file.
 
 ## v1.15.3 (2026-12-26)
 
