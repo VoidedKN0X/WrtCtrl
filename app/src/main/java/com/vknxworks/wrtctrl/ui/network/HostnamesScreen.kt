@@ -122,7 +122,7 @@ fun HostnamesScreen() {
             icon = { Icon(Icons.Outlined.Dns, null) },
             title = { Text(stringResource(if (e.section == null) R.string.hostname_add else R.string.hostname_edit)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     CtrlTextField(value = name, onValueChange = { name = it.trim() }, label = { Text(stringResource(R.string.field_hostname)) }, supportingText = { Text(stringResource(R.string.hostname_name_hint)) }, isError = name.isNotEmpty() && !nameOk, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth())
                     CtrlTextField(value = ip, onValueChange = { ip = it.trim() }, label = { Text(stringResource(R.string.field_ip)) }, isError = ip.isNotEmpty() && !ipOk, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth())
                 }

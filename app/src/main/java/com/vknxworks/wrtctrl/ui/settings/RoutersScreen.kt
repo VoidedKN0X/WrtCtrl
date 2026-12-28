@@ -112,7 +112,7 @@ fun RoutersScreen() {
         CtrlDialog(
             onDismissRequest = { removing = null },
             title = { Text(stringResource(R.string.remove_router_title, router.name)) },
-            text = { Text(stringResource(R.string.remove_router_body)) },
+            text = { Text(stringResource(R.string.remove_router_body), modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton(onClick = {
                     removing = null

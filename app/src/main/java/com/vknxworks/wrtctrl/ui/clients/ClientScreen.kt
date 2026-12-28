@@ -445,7 +445,7 @@ fun StaticLeaseDialog(initialIp: String, initialName: String, onDismiss: () -> U
         icon = { androidx.compose.material3.Icon(Icons.Outlined.PushPin, null) },
         title = { Text(stringResource(R.string.static_lease_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.static_lease_body), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
                 CtrlTextField(
                     value = ip,
@@ -483,7 +483,7 @@ private fun NotesDialog(cl: NetClient, onDismiss: () -> Unit, onSave: (ClientNot
         icon = { androidx.compose.material3.Icon(Icons.Outlined.Edit, null) },
         title = { Text(stringResource(R.string.client_notes)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.client_notes_body), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
                 CtrlTextField(value = nickname, onValueChange = { nickname = it }, label = { Text(stringResource(R.string.field_nickname)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 CtrlTextField(value = note, onValueChange = { note = it }, label = { Text(stringResource(R.string.field_note)) }, minLines = 3, modifier = Modifier.fillMaxWidth())

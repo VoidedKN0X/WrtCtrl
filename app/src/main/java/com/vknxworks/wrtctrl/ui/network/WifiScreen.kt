@@ -220,7 +220,7 @@ private fun WifiEditDialog(iface: WifiIface, currentKey: String, onDismiss: () -
             // Inside the dialog, so its own window is shielded too.
             // Not marked sensitive for accessibility: password managers fill these fields through it.
             ShieldScreen(sensitive = false)
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.wifi_edit_warning), color = CtrlColors.Warn, style = MaterialTheme.typography.bodyMedium)
                 CtrlTextField(
                     value = ssid,

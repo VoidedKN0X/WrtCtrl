@@ -1,5 +1,7 @@
 package com.vknxworks.wrtctrl.ui.setup
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.wrtctrl.ui.components.CtrlDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +50,7 @@ fun CertTrustDialog(cert: CertInfo, changed: Boolean, onTrust: () -> Unit, onCan
         icon = { Icon(Icons.Outlined.VerifiedUser, null) },
         title = { Text(stringResource(if (changed) R.string.cert_changed_title else R.string.cert_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (changed) {
                     Text(stringResource(R.string.cert_changed_warning, cert.host), color = cs.error)
                 } else {
@@ -82,7 +84,7 @@ fun HttpWarningDialog(host: String, onUseHttp: () -> Unit, onCancel: () -> Unit)
         onDismissRequest = onCancel,
         icon = { Icon(Icons.Outlined.Warning, null) },
         title = { Text(stringResource(R.string.http_title)) },
-        text = { Text(stringResource(R.string.http_body, host)) },
+        text = { Text(stringResource(R.string.http_body, host), modifier = Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton(onUseHttp) { Text(stringResource(R.string.http_use)) } },
         dismissButton = { TextButton(onCancel) { Text(stringResource(R.string.cancel)) } },
     )

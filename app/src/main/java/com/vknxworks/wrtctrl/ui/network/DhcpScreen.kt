@@ -246,7 +246,7 @@ private fun OptionDialog(pool: String, onDismiss: () -> Unit, onSave: (String) -
         icon = { Icon(Icons.Outlined.Tune, null) },
         title = { Text(stringResource(R.string.dhcp_option_add_title, pool)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CtrlTextField(value = value, onValueChange = { value = it.trim() }, label = { Text(stringResource(R.string.dhcp_option_field)) }, supportingText = { Text(stringResource(R.string.dhcp_option_hint)) }, isError = value.isNotEmpty() && !ok, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth())
             }
         },
@@ -268,7 +268,7 @@ private fun HostDialog(e: HostEdit, onDismiss: () -> Unit, onSave: (mac: String,
         icon = { Icon(Icons.Outlined.PushPin, null) },
         title = { Text(stringResource(if (e.section == null) R.string.dhcp_add_static else R.string.client_static_edit)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CtrlTextField(value = mac, onValueChange = { mac = it.trim() }, label = { Text(stringResource(R.string.field_mac)) }, isError = mac.isNotEmpty() && !macOk, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth())
                 CtrlTextField(value = ip, onValueChange = { ip = it.trim() }, label = { Text(stringResource(R.string.field_ip)) }, isError = ip.isNotEmpty() && !ipOk, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
                 CtrlTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.field_hostname)) }, isError = !nameOk, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth())

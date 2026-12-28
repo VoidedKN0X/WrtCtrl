@@ -3,6 +3,8 @@ package com.vknxworks.wrtctrl.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -50,7 +52,7 @@ fun ApplyDialog() {
             icon = { Icon(Icons.Outlined.Sync, null) },
             title = { Text(stringResource(R.string.apply_saving)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(s.what)
                     CtrlProgressBar(Modifier.fillMaxWidth())
                 }
@@ -72,7 +74,7 @@ fun ApplyDialog() {
                 icon = { Icon(Icons.Outlined.History, null) },
                 title = { Text(stringResource(R.string.apply_confirm_title, s.timeoutSeconds)) },
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(s.what)
                         Text(left.toString(), style = CtrlType.Readout, color = CtrlColors.AccentText)
                         CtrlProgressBar(Modifier.fillMaxWidth(), progress = { (left.toFloat() / s.timeoutSeconds).coerceIn(0f, 1f) })
@@ -93,7 +95,7 @@ fun ApplyDialog() {
                 onDismissRequest = { c.changes.dismiss() },
                 icon = { Icon(Icons.Outlined.CheckCircle, null, tint = Health.ok) },
                 title = { Text(stringResource(R.string.apply_done)) },
-                text = { Text(s.what) },
+                text = { Text(s.what, modifier = Modifier.verticalScroll(rememberScrollState())) },
                 confirmButton = { TextButton(onClick = { c.changes.dismiss() }) { Text(stringResource(R.string.ok)) } },
             )
         }
@@ -102,7 +104,7 @@ fun ApplyDialog() {
             icon = { Icon(Icons.Outlined.History, null, tint = Health.warn) },
             title = { Text(stringResource(R.string.apply_rolled_back)) },
             text = {
-                Text(stringResource(if (s.byUser) R.string.apply_rolled_back_user else R.string.apply_rolled_back_body, host))
+                Text(stringResource(if (s.byUser) R.string.apply_rolled_back_user else R.string.apply_rolled_back_body, host), modifier = Modifier.verticalScroll(rememberScrollState()))
             },
             confirmButton = { TextButton(onClick = { c.changes.dismiss() }) { Text(stringResource(R.string.ok)) } },
         )
@@ -112,7 +114,7 @@ fun ApplyDialog() {
                 onDismissRequest = { c.changes.dismiss() },
                 icon = { Icon(Icons.Outlined.ErrorOutline, null, tint = CtrlColors.Error) },
                 title = { Text(stringResource(R.string.apply_failed)) },
-                text = { Text(s.what + "\n\n" + errorMessage(context, s.error, host)) },
+                text = { Text(s.what + "\n\n" + errorMessage(context, s.error, host), modifier = Modifier.verticalScroll(rememberScrollState())) },
                 confirmButton = { TextButton(onClick = { c.changes.dismiss() }) { Text(stringResource(R.string.ok)) } },
             )
         }
