@@ -1,4 +1,8 @@
 package com.vknxworks.wrtctrl.ui.components
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.sp
 import com.vknxworks.wrtctrl.ui.theme.islandToggle
 import com.vknxworks.wrtctrl.ui.theme.islandTrack
@@ -468,7 +472,7 @@ fun CtrlDialog(
         modifier = modifier.border(1.dp, CtrlColors.Outline, CtrlShapes.Dialog),
         dismissButton = dismissButton,
         icon = icon,
-        title = title,
+        title = title?.let { titleWithRoom(it, text != null) },
         text = text,
         shape = CtrlShapes.Dialog,
         containerColor = CtrlColors.Surface,
@@ -478,6 +482,14 @@ fun CtrlDialog(
         tonalElevation = 0.dp,
         properties = properties,
     )
+}
+
+/** A title takes at most a quarter of the window, and scrolls beyond that: with the largest text and the phone on its side it left no room for the text below. */
+@Composable
+private fun titleWithRoom(title: @Composable () -> Unit, hasText: Boolean): @Composable () -> Unit {
+    if (!hasText) return title
+    val most = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height / 4).toDp() }
+    return { Box(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) { title() } }
 }
 
 /** Shape of bottom sheets (top corners only). */
