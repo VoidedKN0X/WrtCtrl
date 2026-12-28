@@ -96,11 +96,12 @@ internal fun List<UciSection>.now(shown: WifiIface): UciSection =
 private fun valuesObject(values: Map<String, Any>): JsonObject = buildJsonObject {
     values.forEach { (k, v) ->
         when (v) {
+            // First: a list the router gave is a List as well, and its texts must not get quotation marks.
+            is JsonElement -> put(k, v)
             is String -> put(k, v)
             is Boolean -> put(k, if (v) "1" else "0")
             is Number -> put(k, v.toString())
             is List<*> -> put(k, JsonArray(v.map { JsonPrimitive(it.toString()) }))
-            is JsonElement -> put(k, v)
             else -> put(k, v.toString())
         }
     }

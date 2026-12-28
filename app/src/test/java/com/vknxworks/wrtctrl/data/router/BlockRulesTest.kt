@@ -152,6 +152,16 @@ class BlockRulesTest {
     }
 
     @Test
+    fun aRuleWithTwoDevicesComesBackAsItWas() = runBlocking {
+        fake().use { ubus ->
+            val macs = kotlinx.serialization.json.JsonArray(listOf("02:00:00:00:00:0A", "02:00:00:00:00:0B").map { kotlinx.serialization.json.JsonPrimitive(it) })
+            val options = kotlinx.serialization.json.JsonObject(mapOf("name" to kotlinx.serialization.json.JsonPrimitive("WrtCtrl block two"), "src_mac" to macs))
+            ubus.client().stageBlockAgain(com.vknxworks.wrtctrl.data.api.UciSection("cfg1392bd", "rule", true, 13, options))
+            assertEquals(options, ubus.callsTo("uci", "add").single().args["values"])
+        }
+    }
+
+    @Test
     fun stagingSendsTheRightUbusCalls() = runBlocking {
         fake().use { ubus ->
             val client = ubus.client()
