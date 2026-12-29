@@ -29,6 +29,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **App shortcuts** (Clients, Guest Wi-Fi, Reboot)
 - **Several routers**, such as a main router and a dumb access point
 - **Export and import** of WrtCtrl's own settings and your list of routers (names, addresses, usernames) to a file, for a new phone. Passwords, the app lock, trusted certificates and device nicknames are never in the file; an import only adds routers you don't have yet, asks the usual question before adding an `http://` router, and never switches off the app lock or hiding
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 - **English, Dutch, French and German**, following your phone's language
 - **App lock** with its own PIN and optional fingerprint unlock, a **read-only mode** per router, certificate pinning, and optional **Hide in screenshots** and **Hide in recent apps**
 
@@ -477,13 +478,11 @@ Or open the folder in Android Studio and press **Run** with your phone connected
 
 WrtCtrl is free and open source. If it's useful to you, you can support development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X). Starring the repo and [reporting bugs](https://github.com/VoidedKN0X/WrtCtrl/issues/new/choose) (pick **Bug report** or **Feature request**) helps too.
 
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
-
 In the app, the **About** section at the bottom of the **You** page (tap your profile picture) has **Support WrtCtrl** and **Report a bug** rows that open these pages.
 
 ## The Ctrl series
 
-Native apps for self-hosted services and everyday tools, all with the same "Ctrl / Pulse" design, dark or light with your phone. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
+Native apps for self-hosted services and everyday tools, all with the same Ctrl Tonal design, dark or light with your phone. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
 
 | App | What it's for | Android | Linux |
 | --- | --- | --- | --- |
@@ -544,6 +543,6 @@ Native apps for self-hosted services and everyday tools, all with the same "Ctrl
 
 WrtCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The bundled vendor list is from [oui-data](https://github.com/silverwind/oui-data) (BSD-2-Clause, see `app/src/main/assets/licenses/oui-data-LICENSE.txt`). The bundled [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font is licensed under the SIL Open Font License 1.1 (see `FONT-LICENSE-JetBrainsMono.txt`).
+The bundled vendor list is from [oui-data](https://github.com/silverwind/oui-data) (BSD-2-Clause, see `app/src/main/assets/licenses/oui-data-LICENSE.txt`). The app uses your phone's own fonts; none are bundled.
 
 WrtCtrl is an independent app and isn't made by or affiliated with the OpenWrt project. OpenWrt is a registered trademark of Software Freedom Conservancy.
