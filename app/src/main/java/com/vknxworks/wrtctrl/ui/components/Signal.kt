@@ -1,4 +1,5 @@
 package com.vknxworks.wrtctrl.ui.components
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ProvideTextStyle
@@ -479,9 +480,14 @@ fun CtrlDialog(
     )
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
+        confirmButton = {
+            // Under each other when they don't fit beside each other. Material's own row lets a button of two lines touch the next.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
+                dismissButton?.invoke()
+                confirmButton()
+            }
+        },
         modifier = (if (low) modifier.padding(horizontal = 16.dp) else modifier).border(1.dp, CtrlColors.Outline, CtrlShapes.Dialog),
-        dismissButton = dismissButton,
         icon = icon.takeUnless { low },
         title = title.takeUnless { low },
         text = if (low) ({ AllScrolls(icon, title, text) }) else text,
