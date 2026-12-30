@@ -3,6 +3,7 @@ package com.vknxworks.wrtctrl.data.notify
 import android.content.Context
 import com.vknxworks.wrtctrl.R
 import com.vknxworks.wrtctrl.data.api.PKG_CALL
+import com.vknxworks.wrtctrl.data.api.RouterError
 import com.vknxworks.wrtctrl.data.api.UbusClient
 import com.vknxworks.wrtctrl.data.api.exec
 import com.vknxworks.wrtctrl.data.api.interfaces
@@ -53,7 +54,7 @@ class Checker(private val context: Context) {
         try {
             client.call("system", "board")
         } catch (e: Exception) {
-            return unread(router.id, name, router.host, s, prev, now, isRefused()) { id, of -> context.getString(id, of) }
+            return unread(router.id, name, router.host, s, prev, now, isRefused(), lost = e is RouterError.LoginLost && !e.busy) { id, of -> context.getString(id, of) }
         }
         var state = prev.copy(lastCheckAt = now, lastResult = "ok", failures = 0, unreachableNotified = false)
         if (prev.unreachableNotified) cancel += key("unreachable")
@@ -115,12 +116,29 @@ class Checker(private val context: Context) {
     }
 }
 
-/** The router couldn't be read. Two misses in a row, so a single dropped request doesn't wake anyone. [refused]: [RefusedNotice] tells you. */
-internal fun unread(id: String, name: String, host: String, settings: NotifySettings, prev: CheckState, now: Long, refused: Boolean, s: (Int, String) -> String): CheckResult {
+/** [CheckState.lastResult] while this phone can't open the saved login. */
+internal const val LOST = "lost"
+
+/**
+ * The router couldn't be read. Two misses in a row, so a single dropped request doesn't wake anyone. [refused]: [RefusedNotice] tells you.
+ * [lost]: this phone can't open the saved login, so nothing was sent: that is said at once, and once.
+ */
+internal fun unread(
+    id: String, name: String, host: String, settings: NotifySettings, prev: CheckState, now: Long, refused: Boolean, lost: Boolean = false, s: (Int, String) -> String,
+): CheckResult {
     val key = "$id:unreachable"
     if (refused) return CheckResult(emptyList(), listOf(key), prev.copy(lastCheckAt = now, lastResult = "fail", failures = 0, unreachableNotified = false))
+    if (lost) {
+        val told = prev.lastResult == LOST && prev.unreachableNotified
+        val tell = !told && settings.on(NotifyEvent.UNREACHABLE)
+        val post = if (tell) listOf(Alert(key, NotifyEvent.UNREACHABLE, Severity.WARNING, s(R.string.nt_refused_title, name), s(R.string.error_login_lost, host))) else emptyList()
+        return CheckResult(post, emptyList(), prev.copy(lastCheckAt = now, lastResult = LOST, failures = 0, unreachableNotified = prev.unreachableNotified || tell))
+    }
     val failures = prev.failures + 1
-    val notify = failures >= 2 && !prev.unreachableNotified && settings.on(NotifyEvent.UNREACHABLE)
+    val told = prev.unreachableNotified && prev.lastResult != LOST
+    val notify = failures >= 2 && !told && settings.on(NotifyEvent.UNREACHABLE)
     val post = if (notify) listOf(Alert(key, NotifyEvent.UNREACHABLE, Severity.CRITICAL, s(R.string.nt_unreachable_title, name), s(R.string.nt_unreachable_text, host))) else emptyList()
-    return CheckResult(post, emptyList(), prev.copy(lastCheckAt = now, lastResult = "fail", failures = failures, unreachableNotified = prev.unreachableNotified || notify))
+    // Signed in again since: what was said about the login is over.
+    val over = if (prev.unreachableNotified && prev.lastResult == LOST) listOf(key) else emptyList()
+    return CheckResult(post, over, prev.copy(lastCheckAt = now, lastResult = "fail", failures = failures, unreachableNotified = told || notify))
 }

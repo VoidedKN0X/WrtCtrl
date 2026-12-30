@@ -46,6 +46,7 @@ import com.vknxworks.wrtctrl.R
 import com.vknxworks.wrtctrl.container
 import com.vknxworks.wrtctrl.data.lock.AppLock
 import com.vknxworks.wrtctrl.data.notify.CheckStore
+import com.vknxworks.wrtctrl.data.notify.LOST
 import com.vknxworks.wrtctrl.data.notify.NotifyEvent
 import com.vknxworks.wrtctrl.data.notify.NotifySettings
 import com.vknxworks.wrtctrl.data.notify.NotifyWorker
@@ -147,6 +148,7 @@ fun NotificationsScreen() {
                         when {
                             st == null || st.lastCheckAt == 0L -> stringResource(R.string.last_check_never)
                             st.lastResult == "ok" -> stringResource(R.string.last_check, relativeTimeInline(st.lastCheckAt))
+                            st.lastResult == LOST -> stringResource(R.string.error_login_lost, r.host)
                             else -> stringResource(R.string.last_check_failed, relativeTimeInline(st.lastCheckAt))
                         },
                     )
