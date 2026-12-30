@@ -104,7 +104,7 @@ fun <T> rememberRouterData(intervalMs: Long = 0, vararg keys: Any?, load: suspen
     return data
 }
 
-/** A card saying why data couldn't be loaded, with Retry, and "Sign in again" when the router refused the password. */
+/** A card saying why data couldn't be loaded, with Retry, and "Sign in again" when the router refused the password or the saved one is lost. */
 @Composable
 fun ErrorCard(error: Throwable, host: String, modifier: Modifier = Modifier, onRetry: (suspend () -> Unit)? = null) {
     val context = LocalContext.current
@@ -119,7 +119,7 @@ fun ErrorCard(error: Throwable, host: String, modifier: Modifier = Modifier, onR
         }
         val sessions = context.container.sessions
         val active by sessions.active.collectAsStateWithLifecycle()
-        val refusedBy = if (error is RouterError.Unauthorized) active?.router?.id else null
+        val refusedBy = if (error is RouterError.Unauthorized || (error is RouterError.LoginLost && !error.busy)) active?.router?.id else null
         FlowRow {
             if (refusedBy != null) TextButton(onClick = { nav.navigate(EditRouterRoute(refusedBy)) }) { Text(stringResource(R.string.sign_in_again)) }
             if (onRetry != null) {

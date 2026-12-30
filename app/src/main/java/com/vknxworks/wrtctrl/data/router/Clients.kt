@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicReference
 
 /** How a device is connected right now. */
 sealed interface Link {
@@ -76,23 +77,25 @@ const val BLOCK_RULE_PREFIX = "WrtCtrl block "
 /**
  * Builds the client list from DHCP leases, host hints, the neighbour table and every Wi-Fi network's
  * association list, plus static leases and WrtCtrl's block rules. Each source is optional: whatever the
- * login may read is used, the rest is skipped.
+ * login may read is used, the rest is skipped. Throws when there is nothing and a source failed.
  */
 suspend fun loadClients(context: Context, client: UbusClient, routerId: String, usage: Map<String, Usage> = emptyMap()): List<NetClient> = coroutineScope {
     val acl = client.acl
     fun can(obj: String, method: String) = acl?.canCall(obj, method) != false
+    val failed = AtomicReference<Throwable>()
+    suspend fun <T> read(source: suspend () -> List<T>): List<T> = runCatching { source() }.getOrElse { failed.compareAndSet(null, it); emptyList() }
 
-    val leasesD = async { if (can("luci-rpc", "getDHCPLeases")) runCatching { client.dhcpLeases() }.getOrDefault(emptyList()) else emptyList() }
-    val hintsD = async { if (can("luci-rpc", "getHostHints")) runCatching { client.hostHints() }.getOrDefault(emptyList()) else emptyList() }
-    val neighD = async { if (acl?.canExec("/sbin/ip -4 -j neigh show") != false) runCatching { client.neighbours() }.getOrDefault(emptyList()) else emptyList() }
+    val leasesD = async { if (can("luci-rpc", "getDHCPLeases")) read { client.dhcpLeases() } else emptyList() }
+    val hintsD = async { if (can("luci-rpc", "getHostHints")) read { client.hostHints() } else emptyList() }
+    val neighD = async { if (acl?.canExec("/sbin/ip -4 -j neigh show") != false) read { client.neighbours() } else emptyList() }
     val wifiD = async {
         if (!can("luci-rpc", "getWirelessDevices")) return@async emptyList<Pair<com.vknxworks.wrtctrl.data.api.WifiIface, List<com.vknxworks.wrtctrl.data.api.Station>>>()
-        val radios = runCatching { client.wireless() }.getOrDefault(emptyList())
+        val radios = read { client.wireless() }
         radios.flatMap { it.ifaces }.filter { it.ifname.isNotBlank() && !it.disabled }.map { iface ->
-            iface to (if (can("iwinfo", "assoclist")) runCatching { client.stations(iface.ifname) }.getOrDefault(emptyList()) else emptyList())
+            iface to (if (can("iwinfo", "assoclist")) read { client.stations(iface.ifname) } else emptyList())
         }
     }
-    val hostsD = async { if (acl?.canReadUci("dhcp") != false) runCatching { client.uciGet("dhcp", "host") }.getOrDefault(emptyList()) else emptyList() }
+    val hostsD = async { if (acl?.canReadUci("dhcp") != false) read { client.uciGet("dhcp", "host") } else emptyList() }
     val rulesD = async { if (acl?.canReadUci("firewall") != false) runCatching { client.uciGet("firewall", "rule") }.getOrDefault(emptyList()) else emptyList() }
 
     val leases = leasesD.await()
@@ -111,6 +114,8 @@ suspend fun loadClients(context: Context, client: UbusClient, routerId: String, 
     wifi.forEach { (_, st) -> st.forEach { macs += it.mac } }
     hosts.forEach { h -> StaticLeases.macs(h).forEach { m -> normMac(m).takeIf { it.isNotBlank() }?.let { macs += it } } }
     macs.remove("")
+    // Nothing could be read at all: that is no answer, and not a network without devices.
+    if (macs.isEmpty()) failed.get()?.let { throw it }
 
     val stationByMac = wifi.flatMap { (iface, st) -> st.map { it.mac to (iface to it) } }.toMap()
 

@@ -170,7 +170,7 @@ fun ClientsScreen() {
                 val list = rememberLazyListState()
                 ScrollToTopOnReselect(ClientsRoute, list)
                 LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
-                    item("count") {
+                    if (data.value != null) item("count") {
                         Text(
                             stringResource(R.string.clients_online_of, all.count { it.online }, all.size).uppercase(),
                             style = CtrlType.MonoStatus,
