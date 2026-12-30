@@ -101,6 +101,7 @@ fun BlockedScreen() {
                                 iconTint = if (now) CtrlColors.Error else CtrlColors.Muted,
                                 showChevron = true,
                                 onClick = { rule.macs.firstOrNull()?.let { nav.navigate(ClientRoute(it)) } },
+                                wordButton = true,
                                 trailing = if (canFw) ({
                                     androidx.compose.material3.TextButton(onClick = { unblock = section to rule }) { Text(stringResource(R.string.client_unblock)) }
                                 }) else null,

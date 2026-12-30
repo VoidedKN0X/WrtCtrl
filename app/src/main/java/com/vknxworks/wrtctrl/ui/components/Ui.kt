@@ -253,8 +253,11 @@ fun GroupRow(
     titleColor: Color = CtrlColors.Text,
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
+    wordButton: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    // A button with a word stands under the texts with large text: beside them it leaves the texts too little room.
+    val below = wordButton && trailing != null && largeText()
     Row(
         Modifier
             .fillMaxWidth()
@@ -265,8 +268,11 @@ fun GroupRow(
     ) {
         if (icon != null) RowIcon(icon, iconTint)
         // A row that only shows information says all of it; one you tap keeps to six lines.
-        RowTexts(title, subtitle, titleColor, Modifier.weight(1f), subtitleLines = if (onClick == null) Int.MAX_VALUE else 10)
-        if (trailing != null) {
+        Column(Modifier.weight(1f)) {
+            RowTexts(title, subtitle, titleColor, Modifier, subtitleLines = if (onClick == null) Int.MAX_VALUE else 10)
+            if (below) trailing?.invoke()
+        }
+        if (trailing != null && !below) {
             Spacer(Modifier.width(12.dp))
             trailing()
         } else if (showChevron) {
