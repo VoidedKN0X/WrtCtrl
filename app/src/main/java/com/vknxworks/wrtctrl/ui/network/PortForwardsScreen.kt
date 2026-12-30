@@ -2,7 +2,7 @@ package com.vknxworks.wrtctrl.ui.network
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -190,7 +190,7 @@ private fun ForwardDialog(f: Forward, onDismiss: () -> Unit, onSave: (Forward) -
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CtrlTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.field_name_plain)) }, isError = name.isNotEmpty() && !nameOk, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PROTOS.forEach { p -> FilterChip(selected = proto == p, onClick = { proto = p }, label = { Text(protoLabel(p)) }) }
                 }
                 CtrlTextField(value = ext, onValueChange = { ext = it.trim() }, label = { Text(stringResource(R.string.field_external_port)) }, isError = ext.isNotEmpty() && !extOk, supportingText = { Text(stringResource(R.string.port_hint)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii), modifier = Modifier.fillMaxWidth())
