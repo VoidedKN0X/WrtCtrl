@@ -58,6 +58,7 @@ import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.wrtctrl.ui.components.Group
 import com.vknxworks.wrtctrl.ui.components.GroupRow
+import com.vknxworks.wrtctrl.ui.components.linesAt
 import com.vknxworks.wrtctrl.ui.nav.LocalNavigator
 import com.vknxworks.wrtctrl.ui.nav.SettingsRoute
 import com.vknxworks.wrtctrl.ui.theme.Gutter
@@ -125,7 +126,7 @@ fun YouScreen() {
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (server != null) {
-                        Text(server.host, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(server.host, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
                         if (server.isPlainHttp) {
                             Text(stringResource(R.string.router_not_encrypted), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Warn)
                         }

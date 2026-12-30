@@ -100,7 +100,7 @@ fun ScreenTopBar(
         Text(
             title,
             style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
+            maxLines = if (largeText()) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )

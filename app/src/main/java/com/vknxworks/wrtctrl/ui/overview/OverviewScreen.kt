@@ -68,6 +68,8 @@ import com.vknxworks.wrtctrl.ui.components.formatUptime
 import com.vknxworks.wrtctrl.ui.components.percent
 import com.vknxworks.wrtctrl.ui.components.rememberRouterData
 import com.vknxworks.wrtctrl.ui.components.usageColor
+import com.vknxworks.wrtctrl.ui.components.largeText
+import com.vknxworks.wrtctrl.ui.components.linesAt
 import com.vknxworks.wrtctrl.ui.nav.ClientsRoute
 import com.vknxworks.wrtctrl.ui.nav.InterfacesRoute
 import com.vknxworks.wrtctrl.ui.nav.LocalNavigator
@@ -179,7 +181,7 @@ private fun Header(name: String, online: Boolean, version: String, uptime: Long?
             stringResource(R.string.overview_label, stringResource(if (online) R.string.state_online else R.string.state_offline)),
             color = if (online) CtrlColors.Muted else CtrlColors.Error,
         )
-        Text(name, style = CtrlType.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, style = CtrlType.Display, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
         Text(
             listOfNotNull(
                 version.ifBlank { null }?.let { stringResource(R.string.openwrt_version, it) },
@@ -223,32 +225,40 @@ private fun ThroughputCard(points: List<RatePoint>, wan: NetInterface?) {
 
 @Composable
 private fun StatCards(s: OverviewSnapshot, memWarn: Int, storageWarn: Int) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatCard(
-            label = stringResource(R.string.label_cpu),
-            value = s.cpu?.let { "${percent(it)}%" } ?: "—",
-            detail = s.info?.load?.takeIf { it.isNotEmpty() }?.joinToString(" ") { String.format(Locale.getDefault(), "%.2f", it) },
-            fraction = s.cpu,
-            color = CtrlColors.Text,
-            modifier = Modifier.weight(1f),
-        )
-        StatCard(
-            label = stringResource(R.string.label_memory),
-            value = s.info?.let { "${percent(it.memFraction)}%" } ?: "—",
-            detail = s.info?.let { formatBytes(it.memUsed) + " / " + formatBytes(it.memTotal) },
-            fraction = s.info?.memFraction,
-            color = usageColor(s.info?.memFraction, memWarn, CtrlColors.Text),
-            modifier = Modifier.weight(1f),
-        )
-        StatCard(
-            label = stringResource(R.string.label_storage),
-            value = s.storage?.let { "${percent(it.fraction)}%" } ?: "—",
-            detail = s.storage?.let { formatBytes(it.used) + " / " + formatBytes(it.size) },
-            fraction = s.storage?.fraction,
-            color = usageColor(s.storage?.fraction, storageWarn, CtrlColors.Text),
-            modifier = Modifier.weight(1f),
-        )
+    // With large text the three cards stand below each other: beside each other their numbers don't fit.
+    if (largeText()) Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatCardsOf(s, memWarn, storageWarn, Modifier.fillMaxWidth())
+    } else Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatCardsOf(s, memWarn, storageWarn, Modifier.weight(1f))
     }
+}
+
+@Composable
+private fun StatCardsOf(s: OverviewSnapshot, memWarn: Int, storageWarn: Int, modifier: Modifier) {
+    StatCard(
+        label = stringResource(R.string.label_cpu),
+        value = s.cpu?.let { "${percent(it)}%" } ?: "—",
+        detail = s.info?.load?.takeIf { it.isNotEmpty() }?.joinToString(" ") { String.format(Locale.getDefault(), "%.2f", it) },
+        fraction = s.cpu,
+        color = CtrlColors.Text,
+        modifier = modifier,
+    )
+    StatCard(
+        label = stringResource(R.string.label_memory),
+        value = s.info?.let { "${percent(it.memFraction)}%" } ?: "—",
+        detail = s.info?.let { formatBytes(it.memUsed) + " / " + formatBytes(it.memTotal) },
+        fraction = s.info?.memFraction,
+        color = usageColor(s.info?.memFraction, memWarn, CtrlColors.Text),
+        modifier = modifier,
+    )
+    StatCard(
+        label = stringResource(R.string.label_storage),
+        value = s.storage?.let { "${percent(it.fraction)}%" } ?: "—",
+        detail = s.storage?.let { formatBytes(it.used) + " / " + formatBytes(it.size) },
+        fraction = s.storage?.fraction,
+        color = usageColor(s.storage?.fraction, storageWarn, CtrlColors.Text),
+        modifier = modifier,
+    )
 }
 
 @Composable

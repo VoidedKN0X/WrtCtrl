@@ -95,10 +95,18 @@ import com.vknxworks.wrtctrl.ui.theme.CtrlType
 
 // ---------- Text ----------
 
+/** True with large text, where things that stand beside each other get too narrow. */
+@Composable
+fun largeText(): Boolean = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+
+/** How many lines a text may take: [normal], and more with large text, where one line shows only its beginning. */
+@Composable
+fun linesAt(normal: Int): Int = if (largeText()) normal + 2 else normal
+
 /** Mono, upper-case section label ("PRIVACY", "CPU LOAD"). */
 @Composable
 fun CtrlSectionLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 3 else 1, overflow = TextOverflow.Ellipsis)
+    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
 }
 
 /** The "<NAME>/CTRL" wordmark with the slash in the accent. [name] is e.g. "PROX". */
@@ -231,8 +239,8 @@ fun CtrlListRow(
                 Spacer(Modifier.width(10.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!subtitle.isNullOrBlank()) Text(subtitle, style = CtrlType.Mono.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize), color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrBlank()) Text(subtitle, style = CtrlType.Mono.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize), color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
             }
             if (status != null) {
                 Spacer(Modifier.width(10.dp))

@@ -61,6 +61,7 @@ import com.vknxworks.wrtctrl.ui.components.TabTitle
 import com.vknxworks.wrtctrl.ui.components.activeRouter
 import com.vknxworks.wrtctrl.ui.components.bandLabel
 import com.vknxworks.wrtctrl.ui.components.rememberRouterData
+import com.vknxworks.wrtctrl.ui.components.linesAt
 import com.vknxworks.wrtctrl.ui.nav.ClientRoute
 import com.vknxworks.wrtctrl.ui.nav.LocalNavigator
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
@@ -234,7 +235,7 @@ fun ClientRow(cl: NetClient, onClick: () -> Unit) {
                 Text(
                     cl.name.ifBlank { cl.vendor ?: stringResource(R.string.client_unnamed) },
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    maxLines = linesAt(1),
                     overflow = TextOverflow.Ellipsis,
                     color = if (cl.online) CtrlColors.Text else CtrlColors.Muted,
                     modifier = Modifier.weight(1f, fill = false),
@@ -247,7 +248,7 @@ fun ClientRow(cl: NetClient, onClick: () -> Unit) {
                     .ifBlank { cl.mac },
                 style = CtrlType.Mono,
                 color = CtrlColors.Muted,
-                maxLines = 1,
+                maxLines = linesAt(1),
                 overflow = TextOverflow.Ellipsis,
             )
         }
