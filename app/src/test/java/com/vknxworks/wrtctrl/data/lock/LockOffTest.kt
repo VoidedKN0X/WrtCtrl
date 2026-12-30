@@ -325,6 +325,85 @@ class LockOffTest {
         assertEquals(4, saved.getInt("pin_failed", 0))
     }
 
+    /** Logins as every app's store keeps them: whoever writes decides and writes under the store's own lock. */
+    private class Logins(private val vault: LockVault, val sealNow: SealNow) {
+        @Volatile var saved = "made-up"; private set
+        val sealed get() = saved.startsWith("<")
+        private fun put(plain: String, seal: Boolean) { check(!seal || vault.isOpen) { "locked" }; saved = if (seal) "<$plain" else plain }
+        @Synchronized fun renew(ticket: String) = put(ticket, sealNow())
+        @Synchronized fun reseal() { check(!sealed || vault.isOpen) { "locked" }; put(saved.removePrefix("<"), sealNow()) }
+    }
+
+    private fun openLock(): LockVault = lock().also { vault ->
+        val inMemory = LockVault::class.java.getDeclaredField("vaultKey").apply { isAccessible = true }.get(vault) as KeyInMemory
+        inMemory.set(vaultKey.copyOf())
+        assertTrue(vault.isOpen)
+    }
+
+    /** What is sealed once the lock's key is gone is lost. */
+    @Test fun aLoginRenewedWhileTheLockGoesOffStaysReadable() {
+        val vault = openLock()
+        val logins = Logins(vault, SealNow { vault.enabled }).apply { reseal(); assertTrue(sealed) }
+        logins.sealNow.turnOff(vault, sealAgain = logins::reseal) {
+            logins.reseal()
+            Thread { logins.renew("renewed") }.apply { start(); join() }
+            assertEquals("renewed", logins.saved)
+            // Only what is written goes by it.
+            assertTrue(vault.enabled)
+        }
+        assertFalse(vault.enabled || vault.isOpen)
+        assertEquals("renewed", logins.saved)
+        logins.renew("later")
+        assertEquals("later", logins.saved)
+    }
+
+    /** One renewal after the other on another thread, from before until after. */
+    @Test fun loginsRenewedAllTheTimeStayReadable() {
+        repeat(20) {
+            val vault = openLock()
+            val logins = Logins(vault, SealNow { vault.enabled }).apply { reseal() }
+            val stop = java.util.concurrent.atomic.AtomicBoolean()
+            // Between "locked" and "off" a save may fail, as it does in the apps: what was saved before stays.
+            val renewing = Thread { var n = 0; while (!stop.get()) runCatching { logins.renew("t${n++}") } }.apply { start() }
+            Thread.sleep(2)
+            logins.sealNow.turnOff(vault, sealAgain = logins::reseal) {
+                logins.reseal()
+                repeat(10) { assertFalse(logins.sealed); Thread.sleep(0, 200_000) }
+            }
+            Thread.sleep(2)
+            stop.set(true)
+            renewing.join()
+            assertFalse(vault.enabled || logins.sealed)
+        }
+    }
+
+    @Test fun aLockThatStaysOnSealsWhatWasRenewedMeanwhile() {
+        val vault = openLock()
+        val logins = Logins(vault, SealNow { vault.enabled }).apply { reseal() }
+        shut(copyDir)
+        assertThrows(LockStillOnException::class.java) {
+            logins.sealNow.turnOff(vault, sealAgain = logins::reseal) { logins.reseal(); logins.renew("renewed") }
+        }
+        assertTrue(vault.enabled && vault.isOpen)
+        assertEquals("<renewed", logins.saved)
+        copyDir.setWritable(true)
+        // Unsealing breaks off, or the app was locked: from then on it is sealed as before.
+        assertThrows(java.io.IOException::class.java) {
+            logins.sealNow.turnOff(vault, sealAgain = logins::reseal) { logins.reseal(); throw java.io.IOException("made up") }
+        }
+        assertEquals("<renewed", logins.saved)
+        // Locked in between: it can't be sealed now. The next unlock does it.
+        assertThrows(LockStillOnException::class.java) {
+            logins.sealNow.turnOff(vault, sealAgain = logins::reseal) { logins.reseal(); vault.close() }
+        }
+        assertTrue(vault.enabled && logins.sealNow())
+        assertEquals("renewed", logins.saved)
+        // Not open at all: refused before anything is touched.
+        assertThrows(LockStillOnException::class.java) { logins.sealNow.turnOff(vault, sealAgain = logins::reseal, unseal = logins::reseal) }
+        assertTrue(logins.sealNow())
+        assertEquals("renewed", logins.saved)
+    }
+
     private companion object {
         const val NAME = "app_lock_vault"
         const val PIN = "258036"

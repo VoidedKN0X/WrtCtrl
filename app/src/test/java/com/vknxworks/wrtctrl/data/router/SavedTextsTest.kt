@@ -31,7 +31,7 @@ class SavedTextsTest {
         override fun pause() { pauses++ }
     }
 
-    private class Lock(override var isOpen: Boolean = true, var name: String = "A") : Sealer {
+    private class Lock(override var isOpen: Boolean = true, var name: String = "A", override var isOn: Boolean = true) : Sealer {
         override fun isSealed(plain: String) = plain.startsWith("<")
         override fun seal(plain: String) = if (isOpen) "<$name>$plain" else null
         override fun open(sealed: String) = if (isOpen && sealed.startsWith("<$name>")) sealed.removePrefix("<$name>") else null
@@ -82,6 +82,14 @@ class SavedTextsTest {
         assertEquals("new:<A>secret", texts.again("new:secret", seal = true))
         assertEquals("new:secret", texts.again("new:<A>secret", seal = false))
         assertEquals("new:<A>secret", texts.again("new:<A>secret", seal = true))
+    }
+
+    @Test fun sealedWithALockThatIsOffCantBeRead() {
+        lock.isOpen = false
+        lock.isOn = false
+        assertEquals(Secret.Unreadable(false), texts.read("new:<A>secret"))
+        assertEquals("new:<A>secret", texts.again("new:<A>secret", seal = false))
+        assertEquals("new:other", texts.write("other", seal = false))
     }
 
     @Test fun lockedNothingIsWritten() {

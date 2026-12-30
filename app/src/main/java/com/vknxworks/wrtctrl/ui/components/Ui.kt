@@ -1,6 +1,7 @@
 package com.vknxworks.wrtctrl.ui.components
 import androidx.compose.foundation.verticalScroll
 
+import androidx.compose.ui.platform.LocalDensity
 import com.vknxworks.wrtctrl.ui.theme.pulseBackground
 import com.vknxworks.wrtctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
@@ -230,7 +231,7 @@ private fun RowIcon(icon: ImageVector, tint: Color) {
 @Composable
 private fun RowTexts(title: String, subtitle: String?, titleColor: Color, modifier: Modifier, subtitleLines: Int = 3) {
     Column(modifier) {
-        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 6, overflow = TextOverflow.Ellipsis)
         if (!subtitle.isNullOrBlank()) {
             Text(
                 subtitle,
@@ -264,7 +265,7 @@ fun GroupRow(
     ) {
         if (icon != null) RowIcon(icon, iconTint)
         // A row that only shows information says all of it; one you tap keeps to six lines.
-        RowTexts(title, subtitle, titleColor, Modifier.weight(1f), subtitleLines = if (onClick == null) Int.MAX_VALUE else 6)
+        RowTexts(title, subtitle, titleColor, Modifier.weight(1f), subtitleLines = if (onClick == null) Int.MAX_VALUE else 10)
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
             trailing()
@@ -368,7 +369,14 @@ fun PillButton(
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium.copy(fontSize = MaterialTheme.typography.bodyLarge.fontSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text,
+            Modifier.weight(1f, fill = false),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = MaterialTheme.typography.bodyLarge.fontSize),
+            textAlign = TextAlign.Center,
+            maxLines = if (LocalDensity.current.fontScale > 1.3f) 3 else 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

@@ -6,6 +6,7 @@ import com.vknxworks.wrtctrl.data.lock.AppLock
 import com.vknxworks.wrtctrl.data.lock.LockPrefs
 import com.vknxworks.wrtctrl.data.lock.LockReset
 import com.vknxworks.wrtctrl.data.lock.LockVault
+import com.vknxworks.wrtctrl.data.lock.SealNow
 import com.vknxworks.wrtctrl.data.router.CleartextPolicy
 import com.vknxworks.wrtctrl.data.router.RouterStore
 import com.vknxworks.wrtctrl.data.router.Sessions
@@ -73,7 +74,9 @@ class AppContainer(val context: Context) {
     /** Background work (notifications) can't read the logins right now. */
     fun backgroundBlocked(): Boolean = sealing() && !vault.isOpen
 
-    val routerStore = RouterStore(context, vault, ::sealing)
+    /** The same for whoever writes a login, also while the lock is being turned off. */
+    private val sealNow = SealNow(::sealing)
+    val routerStore = RouterStore(context, vault) { sealNow() }
     /** Which saved sign-ins were refused: those aren't sent again by themselves. */
     private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
     val refusedNotice = RefusedNotice(
@@ -113,7 +116,7 @@ class AppContainer(val context: Context) {
             lockPrefs.backgroundChecks = backgroundChecks
             vault.setUp(pin)
             // The PIN counts from here on; what fails now is done at the next unlock.
-            runCatching { routerStore.resealAll(sealing()) }
+            runCatching { routerStore.resealAll() }
         }
         // Only the old lock's switch, which no longer counts once there is a PIN: the PIN is on, whether this is saved or not.
         runCatching { settings.update(quiet = true) { it.copy(lockOnOpen = false) } }
@@ -124,16 +127,17 @@ class AppContainer(val context: Context) {
         // Without its settings nothing changes: "Confirm changes" would stay on in them, and look like the old lock.
         val was = settings.saved() ?: throw IOException("the settings can't be read")
         withContext(Dispatchers.Default) {
-            vault.turnOff(
+            sealNow.turnOff(
+                vault,
                 sealAgain = {
                     // Still on: sealed again at once, and "Confirm changes" as it was. What can't be saved now either is sealed at the next unlock.
                     withContext(NonCancellable) {
-                        runCatching { routerStore.resealAll(sealing()) }
+                        runCatching { routerStore.resealAll() }
                         runCatching { settings.update(quiet = true) { it.copy(lockOnOpen = was.lockOnOpen, lockChanges = was.lockChanges) } }
                     }
                 },
             ) {
-                routerStore.resealAll(false)
+                routerStore.resealAll()
                 settings.update(quiet = true) { it.copy(lockOnOpen = false, lockChanges = false) }
             }
         }
@@ -146,10 +150,10 @@ class AppContainer(val context: Context) {
      * logins couldn't be written the other way just now; nothing changed then.
      */
     suspend fun setBackgroundChecks(on: Boolean): Boolean = withContext(Dispatchers.Default) {
-        runCatching {
-            routerStore.resealAll(vault.enabled && !on)
-            lockPrefs.backgroundChecks = on
-        }.isSuccess
+        val was = lockPrefs.backgroundChecks
+        // First, so that a login renewed meanwhile is already written the new way.
+        lockPrefs.backgroundChecks = on
+        runCatching { routerStore.resealAll() }.onFailure { lockPrefs.backgroundChecks = was }.isSuccess
     }
 
     /**
@@ -212,7 +216,7 @@ class AppContainer(val context: Context) {
         AppLock.markUnlocked()
         sessions.setLocked(false)
         // Seal any login left unsealed (WrtCtrl stopped between setting up the lock and sealing them).
-        if (vault.enabled) appScope.launch(Dispatchers.Default) { runCatching { routerStore.resealAll(sealing()) } }
+        if (vault.enabled) appScope.launch(Dispatchers.Default) { runCatching { routerStore.resealAll() } }
     }
 
     init {
@@ -225,7 +229,7 @@ class AppContainer(val context: Context) {
             runCatching { ClientNotes.migrate(context) }
             CheckStore.sealExisting(context)
             // Without the lock's seal nothing else moves the logins to a new Keystore key, while the old one still works.
-            if (!sealing()) runCatching { routerStore.resealAll(false) }
+            if (!sealing()) runCatching { routerStore.resealAll() }
         }
     }
 }

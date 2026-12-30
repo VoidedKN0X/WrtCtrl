@@ -98,7 +98,7 @@ import com.vknxworks.wrtctrl.ui.theme.CtrlType
 /** Mono, upper-case section label ("PRIVACY", "CPU LOAD"). */
 @Composable
 fun CtrlSectionLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 3 else 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** The "<NAME>/CTRL" wordmark with the slash in the accent. [name] is e.g. "PROX". */

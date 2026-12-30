@@ -2,8 +2,10 @@ package com.vknxworks.wrtctrl.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +24,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
 /**
@@ -41,17 +44,30 @@ fun Sparkline(
     val grid = MaterialTheme.colorScheme.outlineVariant
     val max = (top ?: series.flatMap { it.values }.filterNotNull().maxOrNull() ?: 0.0).let { if (it <= 0) 1.0 else it }
     Column(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            series.forEachIndexed { i, s ->
-                if (series.size > 1) {
-                    Spacer(Modifier.width(10.dp))
-                    Box(Modifier.size(width = 10.dp, height = 3.dp).clip(RoundedCornerShape(2.dp)).background(colors[i % colors.size]))
-                    Spacer(Modifier.width(4.dp))
-                    Text(s.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(4.dp))
+        val heading = @Composable { m: Modifier ->
+            Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = m)
+        }
+        val latest = @Composable { i: Int, s: ChartSeries ->
+            if (series.size > 1) {
+                Box(Modifier.size(width = 10.dp, height = 3.dp).clip(RoundedCornerShape(2.dp)).background(colors[i % colors.size]))
+                Spacer(Modifier.width(4.dp))
+                Text(s.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(4.dp))
+            }
+            Text(s.values.lastOrNull { it != null }?.let(format) ?: "—", style = MaterialTheme.typography.labelMedium)
+        }
+        if (LocalDensity.current.fontScale <= 1.3f) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                heading(Modifier.weight(1f))
+                series.forEachIndexed { i, s ->
+                    if (series.size > 1) Spacer(Modifier.width(10.dp))
+                    latest(i, s)
                 }
-                Text(s.values.lastOrNull { it != null }?.let(format) ?: "—", style = MaterialTheme.typography.labelMedium)
+            }
+        } else { // With large text the values left the heading no room: they go under it.
+            heading(Modifier.fillMaxWidth())
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                series.forEachIndexed { i, s -> Row(verticalAlignment = Alignment.CenterVertically) { latest(i, s) } }
             }
         }
         Spacer(Modifier.height(4.dp))

@@ -16,6 +16,7 @@ fun RouterStore(context: Context, vault: LockVault, sealing: () -> Boolean) = Ro
     TwicePrefs.of(context, "routers"),
     KeystoreCrypto,
     object : Sealer {
+        override val isOn get() = vault.enabled
         override val isOpen get() = vault.isOpen
         override fun isSealed(plain: String) = LockVault.isSealed(plain)
         override fun seal(plain: String) = vault.seal(plain)
@@ -33,7 +34,10 @@ class RouterStore(
     private val sp: SharedPreferences,
     private val box: SecretBox,
     lock: Sealer,
-    /** Whether new secrets are also sealed with the app lock's key (app lock on, background checks off). */
+    /**
+     * Whether secrets written now are also sealed with the app lock's key (app lock on, background checks off). Asked only
+     * under this store's own lock, see [com.vknxworks.wrtctrl.data.lock.SealNow].
+     */
     private val sealing: () -> Boolean,
 ) {
     private val texts = SavedTexts(box, lock)
@@ -198,9 +202,10 @@ class RouterStore(
     fun saveSecrets(id: String, s: RouterSecrets) {
         makeRoom()
         val e = sp.edit()
+        val seal = sealing()
         fun put(what: String, plain: String) {
             if (plain.isEmpty() && what in s.unreadable) return
-            e.putString(secretKey(id, what), texts.write(plain, sealing()))
+            e.putString(secretKey(id, what), texts.write(plain, seal))
         }
         put("password", s.password)
         put("session", s.session)
@@ -211,10 +216,11 @@ class RouterStore(
     /**
      * Stores every router's secrets again, sealed with the app lock's key or not, and with a new Keystore key when they
      * have one from an earlier version. All or nothing: it throws when one can't be written the other way now. What can't
-     * be opened any more stays as it is.
+     * be opened any more stays as it is. [sealed] is asked once it is this one's turn, so the last change of the settings counts.
      */
     @Synchronized
-    fun resealAll(seal: Boolean) {
+    fun resealAll(sealed: () -> Boolean = sealing) {
+        val seal = sealed()
         val e = sp.edit()
         var changed = false
         for (router in _routers.value) for (what in SECRETS) {

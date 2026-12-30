@@ -25,6 +25,8 @@ interface SecretBox {
 
 /** The app lock's vault key. [seal] and [open] give null while locked. */
 interface Sealer {
+    /** The app lock is on. */
+    val isOn: Boolean
     val isOpen: Boolean
     fun isSealed(plain: String): Boolean
     fun seal(plain: String): String?
@@ -48,9 +50,12 @@ class SavedTexts(private val box: SecretBox, private val lock: Sealer) {
 
     private fun opened(outer: Secret): Secret {
         if (outer !is Secret.Text || !lock.isSealed(outer.value)) return outer
-        if (!lock.isOpen) return Secret.Locked
-        return lock.open(outer.value)?.let(Secret::Text) ?: if (lock.isOpen) Secret.Unreadable(busy = false) else Secret.Locked
+        if (!lock.isOpen) return noKey()
+        return lock.open(outer.value)?.let(Secret::Text) ?: if (lock.isOpen) Secret.Unreadable(busy = false) else noKey()
     }
+
+    /** Sealed, and there is no key now: the PIN gives it back, or with the lock off nothing does. */
+    private fun noKey() = if (lock.isOn) Secret.Locked else Secret.Unreadable(busy = false)
 
     /** The text to save for [plain], or null for nothing. Throws when it can't be sealed or encrypted. */
     fun write(plain: String, seal: Boolean): String? = when {
