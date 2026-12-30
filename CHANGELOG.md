@@ -10,7 +10,7 @@ Not checked on a phone yet.
 
 ### Fixed
 - **Turning the app lock off could lose a router's login.** If the router gave WrtCtrl a new session in the moment the lock went off, that router's whole saved login, its password too, was saved with the lock's key, which is deleted right after. At the next start WrtCtrl asked you to sign in again. It takes a rare moment; it was seen in a test copy that waits there on purpose. Now nothing is saved with that key any more once the lock is being turned off.
-- If it did happen to you, WrtCtrl now says that this phone can't open the saved login any more, and what to do. The message has a "Sign in again" button.
+- If it did happen to you, WrtCtrl now says that this phone can't open the saved login any more, and what to do. The message has a "Sign in again" button. The background check says so too, instead of that the router can't be reached.
 - **A router that doesn't answer no longer looks like a network without devices.** When nothing could be read, the Clients page said "No devices match. Change the filter" and forgot the devices it showed before. It now says what's wrong and keeps them. And if the very first check in the background got no answer, the next one could report every device as new.
 - With large text, more of these is shown before it's cut off: the names and explanations of settings and other rows. The heading of a chart and its values stand below each other then, and so do two buttons that don't fit beside each other.
 
