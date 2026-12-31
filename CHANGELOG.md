@@ -11,6 +11,8 @@ Not checked on a phone yet.
 ### Fixed
 - When you add a router, a field low on the page no longer ends up behind the keyboard.
 - With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.
+- With the phone on its side and the keyboard open, the title of the list of clients makes room for its search field.
+- When you block or unblock devices one after the other, the newest message with its "Undo" shows at once. It waited for the one before it.
 
 ## v1.15.6 (2026-12-31)
 
