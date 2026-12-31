@@ -6,7 +6,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.15.7 (2026-12-31)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up router on a computer and test builds shrunk like the released one, without a crash of WrtCtrl.
+
+**On a Samsung Galaxy S9:** the update from 1.15.6 with the app lock on, where the PIN and the login were kept, also after a restart; a wrong PIN, the PIN page on its side, and Cancel and Back while the lock is saved; the password field when you add a router, upright and on its side; a device's note and a port forward typed on its side, saved, and still there when the phone was turned; the search in the list of clients on its side; and a device blocked and allowed again, with "Undo".
+
+**On an Android emulator:** the same two questions, also in German with the largest text.
+
+**Not tried:** a real router, a real fingerprint, and a phone that is really full.
 
 ### Fixed
 - When you add a router, a field low on the page no longer ends up behind the keyboard.
