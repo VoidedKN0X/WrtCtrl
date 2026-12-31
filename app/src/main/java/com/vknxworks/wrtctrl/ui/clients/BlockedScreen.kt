@@ -136,6 +136,7 @@ fun BlockedScreen() {
                     val ok = c.changes.apply(client, context.getString(R.string.change_unblock, name)) { stageUnblock(section) }
                     data.refresh()
                     if (ok) {
+                        snackbar.currentSnackbarData?.dismiss()
                         val r = snackbar.showSnackbar(context.getString(R.string.unblock_done, name), context.getString(R.string.undo), duration = SnackbarDuration.Long)
                         if (r == SnackbarResult.ActionPerformed) {
                             c.changes.apply(client, context.getString(R.string.change_block, name)) { stageBlockAgain(section) }

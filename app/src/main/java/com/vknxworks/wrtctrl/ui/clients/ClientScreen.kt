@@ -303,6 +303,7 @@ fun ClientScreen(mac: String) {
                 }
                 data.refresh()
                 if (ok && section == null) {
+                    snackbar.currentSnackbarData?.dismiss()
                     val r = snackbar.showSnackbar(context.getString(R.string.block_done, label), context.getString(R.string.undo), duration = SnackbarDuration.Long)
                     val added = data.value?.blockRule
                     if (r == SnackbarResult.ActionPerformed && added != null && BlockRules.isOurs(added)) {
@@ -344,6 +345,7 @@ fun ClientScreen(mac: String) {
                         val ok = c.changes.apply(client, context.getString(R.string.change_unblock, label)) { stageUnblock(section, cl.mac) }
                         data.refresh()
                         if (ok && rule != null) {
+                            snackbar.currentSnackbarData?.dismiss()
                             val r = snackbar.showSnackbar(context.getString(R.string.unblock_done, label), context.getString(R.string.undo), duration = SnackbarDuration.Long)
                             if (r == SnackbarResult.ActionPerformed) {
                                 c.changes.apply(client, context.getString(R.string.change_block, label)) {
