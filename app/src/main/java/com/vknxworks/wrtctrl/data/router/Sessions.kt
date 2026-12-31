@@ -92,13 +92,6 @@ class Sessions(
     val access: StateFlow<Access> = _access.asStateFlow()
     private var accessJob: Job? = null
 
-    init {
-        signIns.onAccepted = { id -> if (id == active.value?.router?.id && _access.value.error is RouterError.Unauthorized) refreshAccess() }
-        scope.launch {
-            active.collect { refreshAccess() }
-        }
-    }
-
     /** Retry was tapped: a password the active router refused may be sent once more. */
     fun tryAgain() {
         active.value?.router?.id?.let(signIns::tryAgain)
@@ -121,6 +114,13 @@ class Sessions(
     }
 
     private val lookAgain = LookAgain()
+
+    init {
+        signIns.onAccepted = { id -> if (id == active.value?.router?.id && _access.value.error is RouterError.Unauthorized) refreshAccess() }
+        scope.launch {
+            active.collect { refreshAccess() }
+        }
+    }
 
     private fun unreachable(id: String) = id == active.value?.router?.id && _access.value.error is RouterError.Unreachable
 
