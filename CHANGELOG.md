@@ -4,9 +4,15 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v1.15.6 (2026-12-30)
+## v1.15.6 (2026-12-31)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up router on a computer and without a crash of WrtCtrl.
+
+**On a Samsung Galaxy S9**, with test builds shrunk like the released one: the update from 1.15.5 with the app lock on, where the PIN and the login were kept; a wrong PIN; the lock off and on again, with a restart after each; and the PIN page on its side, also in German and Dutch with large text. In a test copy that waits while the lock goes off, 1.15.5 lost the login and this version kept it. With a login that can't be opened: the message on the Clients page, signing in again from it, and the notification, shown once and with no device called new. With a router that doesn't answer: the 30 devices stayed, and after a new start the page said what's wrong; in the background no device was reported as new, and after the router answered again only the one that really was. In 1.15.5 the same test reported them all. A router without devices still shows an empty list. The main pages with normal and the largest text, dark, and with the largest text also light.
+
+**On an Android emulator:** the pages with their sheets and questions, in German and French with the largest text, upright and on its side; not those for choosing a file.
+
+**Not tried:** a real router, a real fingerprint, and a phone that really lost its keys.
 
 ### Fixed
 - **Turning the app lock off could lose a router's login.** If the router gave WrtCtrl a new session in the moment the lock went off, that router's whole saved login, its password too, was saved with the lock's key, which is deleted right after. At the next start WrtCtrl asked you to sign in again. It takes a rare moment; it was seen in a test copy that waits there on purpose. Now nothing is saved with that key any more once the lock is being turned off.
