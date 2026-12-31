@@ -4,6 +4,14 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.15.7 (2026-12-31)
+
+Not checked on a phone yet.
+
+### Fixed
+- When you add a router, a field low on the page no longer ends up behind the keyboard.
+- With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.
+
 ## v1.15.6 (2026-12-31)
 
 Checked before this release was published, with a made-up router on a computer and without a crash of WrtCtrl.
