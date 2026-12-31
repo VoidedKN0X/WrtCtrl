@@ -58,6 +58,7 @@ import com.vknxworks.wrtctrl.ui.components.EmptyState
 import com.vknxworks.wrtctrl.ui.components.ErrorCard
 import com.vknxworks.wrtctrl.ui.components.LocalBottomClearance
 import com.vknxworks.wrtctrl.ui.components.TabTitle
+import com.vknxworks.wrtctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.wrtctrl.ui.components.activeRouter
 import com.vknxworks.wrtctrl.ui.components.bandLabel
 import com.vknxworks.wrtctrl.ui.components.rememberRouterData
@@ -134,7 +135,7 @@ fun ClientsScreen() {
     )
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        TabTitle(stringResource(R.string.tab_clients), trailing = {
+        if (!keyboardOnItsSide()) TabTitle(stringResource(R.string.tab_clients), trailing = {
             CtrlSquareButton(Icons.Outlined.Search, stringResource(R.string.search), onClick = { searching = !searching; if (!searching) query = "" })
             CtrlSquareButton(Icons.Outlined.Sort, stringResource(R.string.sort), onClick = { sortSheet = true }, modifier = Modifier.padding(start = 6.dp))
         })
