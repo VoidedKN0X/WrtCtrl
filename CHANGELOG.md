@@ -4,6 +4,17 @@ What changed in each WrtCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.15.8 (2027-01-01)
+
+Checked before this release was published, with a made-up router on a computer, with builds shrunk like the released one, and without a crash of WrtCtrl. **On a Samsung Galaxy S9:** updated from 1.15.7 with the app lock on, where a wrong PIN was refused and the right one opened the app. **On an Android emulator,** each time compared with what the made-up router received: a network with Enterprise, one with a key of 64 digits and one with WPA3 were renamed, and only the new name was sent; a new password and a key of 64 digits were sent as typed; a password of seven characters, and 64 digits for WPA3, could not be sent. The QR code opened for WEP, WPA2, WPA3 and an open network; with Enterprise and without a readable password, the row said why there is none. Also there: the list of "Lock again", in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back. Not tried: a real router, scanning a QR code with a phone, and a real fingerprint.
+
+### Fixed
+- **A Wi-Fi network with a company sign-in (Enterprise) can be renamed, and so can one with a key of 64 digits.** The button stayed off, because WrtCtrl wanted a password of 8 to 63 characters, also when you didn't touch it. Now a password is only checked and sent when you change it, and a key of 64 digits can be typed, except for WPA3, which can't use one.
+- The window for a network's name and password only has a password field where the network has one password for everybody. With Enterprise and with the old WEP, the same setting means something else on the router, and a password typed there could break the network.
+- **The row for the QR code always stands there, and says why when there is no code:** with Enterprise, where everybody has a login of their own, or when the router doesn't give the password. Before, the row was missing. A network with the old WEP has a code now too, and one that the router's settings call psk3 gets the code for WPA3.
+- In the light theme, a switch that is on is easier to see: it has a darker colour.
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. WrtCtrl has the same kind of panel; a narrow strip above it stays free now.
+
 ## v1.15.7 (2026-12-31)
 
 Checked before this release was published, with a made-up router on a computer and test builds shrunk like the released one, without a crash of WrtCtrl.
