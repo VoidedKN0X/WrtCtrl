@@ -15,6 +15,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 <img src=".github/assets/screenshots/2-clients.png" width="200" alt="Clients">
 <img src=".github/assets/screenshots/3-network.png" width="200" alt="Network">
 <img src=".github/assets/screenshots/4-wi-fi.png" width="200" alt="Wi fi">
+<img src=".github/assets/screenshots/5-overview-light.png" width="200" alt="Overview light">
 </p>
 
 ## Features
