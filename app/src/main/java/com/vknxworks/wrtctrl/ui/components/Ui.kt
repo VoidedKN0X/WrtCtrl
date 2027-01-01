@@ -1,4 +1,8 @@
 package com.vknxworks.wrtctrl.ui.components
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.verticalScroll
 
 import androidx.compose.ui.platform.LocalDensity
@@ -340,7 +344,7 @@ fun <T> ChoiceSheet(
     onPick: (T) -> Unit,
 ) {
     if (LocalAppCovered.current) return
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = CtrlColors.Surface, shape = CtrlSheetShape) {
+    ModalBottomSheet(modifier = panelTop(), onDismissRequest = onDismiss, containerColor = CtrlColors.Surface, shape = CtrlSheetShape) {
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
         LazyColumn(Modifier.navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(options) { (value, label) ->
@@ -439,3 +443,10 @@ fun EmptyState(
     }
     }
 }
+
+/**
+ * The room above a panel. Without it, a panel pads its own top by how near it is to the edge, which changes its height,
+ * which moves it again: one that is almost as tall as the screen never came to rest, and didn't react to taps any more.
+ */
+@Composable
+fun panelTop(): Modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))

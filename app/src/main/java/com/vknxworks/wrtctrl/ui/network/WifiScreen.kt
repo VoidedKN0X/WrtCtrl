@@ -197,6 +197,19 @@ fun WifiScreen() {
 }
 
 /**
+ * Whether the network has one password for everybody, told apart as OpenWrt's netifd-wireless.sh does ("wpa-psk2" too).
+ * With Enterprise the same field is an old place for the RADIUS server's secret, with WEP the number of the key in use.
+ */
+internal fun onePassword(encryption: String): Boolean = encryption.startsWith("sae") || ("psk" in encryption && !encryption.startsWith("wpa3"))
+
+/**
+ * What a router takes as a new Wi-Fi password (OpenWrt's hostapd.sh): 8 to 63 characters, or a ready-made key of 64 hex
+ * digits; WPA3 can't work with such a key. (The password a network has is never checked.)
+ */
+internal fun keyFits(key: String, encryption: String): Boolean = (key.codePointCount(0, key.length) >= 8 && key.toByteArray().size <= 63) ||
+    (key.length == 64 && key.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' } && !encryption.startsWith("sae") && !encryption.startsWith("psk3"))
+
+/**
  * Changes a network's name and password, with a strong warning: every device on it (maybe this phone)
  * drops off and has to join again. The rollback puts the old settings back if WrtCtrl loses the router.
  */
@@ -207,9 +220,9 @@ private fun WifiEditDialog(iface: WifiIface, currentKey: String, onDismiss: () -
     var ssid by remember { mutableStateOf(iface.ssid) }
     var key by remember { mutableStateOf(currentKey) }
     var show by remember { mutableStateOf(false) }
-    val open = iface.encryption.isBlank() || iface.encryption == "none" || iface.encryption.startsWith("owe")
+    val one = onePassword(iface.encryption)
     val ssidOk = ssid.toByteArray().size in 1..32
-    val keyOk = open || key.length in 8..63
+    val keyOk = !one || key == currentKey || keyFits(key, iface.encryption)
     CtrlDialog(
         onDismissRequest = onDismiss,
         // A dialog is a window of its own: FLAG_SECURE on the app's window doesn't cover it.
@@ -230,7 +243,7 @@ private fun WifiEditDialog(iface: WifiIface, currentKey: String, onDismiss: () -
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (!open) {
+                if (one) {
                     NoAutofill() // A Wi-Fi key isn't a login to save in a password manager.
                     CtrlTextField(
                         value = key,
@@ -252,7 +265,7 @@ private fun WifiEditDialog(iface: WifiIface, currentKey: String, onDismiss: () -
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(ssid, if (open || key == currentKey) null else key) }, enabled = ssidOk && keyOk && (ssid != iface.ssid || key != currentKey)) {
+            TextButton(onClick = { onSave(ssid, if (!one || key == currentKey) null else key) }, enabled = ssidOk && keyOk && (ssid != iface.ssid || key != currentKey)) {
                 Text(stringResource(R.string.wifi_edit_apply), color = CtrlColors.Error)
             }
         },

@@ -108,6 +108,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
+import com.vknxworks.wrtctrl.ui.theme.LocalCtrlColors
 import com.vknxworks.wrtctrl.ui.theme.CtrlShapes
 import com.vknxworks.wrtctrl.ui.theme.CtrlType
 
@@ -286,7 +287,9 @@ fun CtrlSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchTrackOff, label = "switch-track")
+    // In light mode the darker accent: a white knob on the pale one is hard to see.
+    val on = if (LocalCtrlColors.current.isDark) CtrlColors.Accent else CtrlColors.AccentText
+    val track by animateColorAsState(if (checked) on else CtrlColors.SwitchTrackOff, label = "switch-track")
     val knob by animateColorAsState(if (checked) Color.White else CtrlColors.Stopped, label = "switch-knob")
     val x by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "switch-x")
     val shape = RoundedCornerShape(percent = 50)
