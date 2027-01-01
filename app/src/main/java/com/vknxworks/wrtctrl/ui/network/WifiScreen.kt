@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.vknxworks.wrtctrl.data.qr.WifiQr
+import com.vknxworks.wrtctrl.data.qr.onePassword
 import com.vknxworks.wrtctrl.ui.components.NoAutofill
 
 import com.vknxworks.wrtctrl.ui.components.ShieldScreen
@@ -80,6 +81,8 @@ import com.vknxworks.wrtctrl.ui.components.rememberRouterData
 import com.vknxworks.wrtctrl.ui.theme.CtrlColors
 import kotlinx.coroutines.launch
 
+private fun UciSection?.wifiKey(encryption: String): String = WifiQr.key(encryption) { this?.opt(it).orEmpty() }
+
 private data class WifiData(val radios: List<WifiRadio>, val sections: List<UciSection>)
 
 /** Readable name for uci's encryption value. */
@@ -88,11 +91,12 @@ fun encryptionLabel(enc: String): String = when {
     enc.isBlank() || enc == "none" -> stringResource(R.string.enc_open)
     enc.startsWith("sae-mixed") -> "WPA2/WPA3"
     enc.startsWith("sae") -> "WPA3"
+    enc.startsWith("psk3") -> if ("mixed" in enc) "WPA2/WPA3" else "WPA3"
     enc.startsWith("psk2") -> "WPA2"
     enc.startsWith("psk-mixed") -> "WPA/WPA2"
     enc.startsWith("psk") -> "WPA"
     enc.startsWith("owe") -> "OWE"
-    enc.startsWith("wpa") -> stringResource(R.string.enc_enterprise)
+    enc.startsWith("wpa") && !onePassword(enc) -> stringResource(R.string.enc_enterprise)
     else -> enc
 }
 
@@ -159,8 +163,19 @@ fun WifiScreen() {
                         ) { on -> if (canEdit) toggle(context.getString(if (on) R.string.change_ssid_on else R.string.change_ssid_off, iface.ssid), { uciFresh(iface).name }, on) }
                         // A code visitors scan to join: for access points whose password WrtCtrl may read.
                         val section = data.value?.sections?.firstOrNull { it.name == iface.section }
-                        if ((iface.mode.isBlank() || iface.mode == "ap") && WifiQr.text(iface.ssid, section?.opt("key").orEmpty(), iface.encryption) != null) {
-                            GroupRow(stringResource(R.string.wifi_qr, iface.ssid), icon = Icons.Outlined.QrCode2, showChevron = true, onClick = { qrFor = iface })
+                        if ((iface.mode.isBlank() || iface.mode == "ap") && iface.ssid.isNotEmpty()) {
+                            val why = when {
+                                WifiQr.securityOf(iface.encryption) == null -> R.string.wifi_qr_no_shared
+                                WifiQr.text(iface.ssid, section.wifiKey(iface.encryption), iface.encryption) == null -> R.string.wifi_qr_no_key
+                                else -> null
+                            }
+                            GroupRow(
+                                stringResource(R.string.wifi_qr, iface.ssid),
+                                subtitle = why?.let { stringResource(it) },
+                                icon = Icons.Outlined.QrCode2,
+                                showChevron = why == null,
+                                onClick = if (why == null) ({ qrFor = iface }) else null,
+                            )
                         }
                         if (canEdit) {
                             GroupRow(stringResource(R.string.wifi_edit, iface.ssid.ifBlank { iface.section }), icon = Icons.Outlined.Edit, showChevron = true, onClick = { editing = iface })
@@ -176,7 +191,7 @@ fun WifiScreen() {
 
     qrFor?.let { iface ->
         val section = data.value?.sections?.firstOrNull { it.name == iface.section }
-        WifiQrDialog(iface, section?.opt("key").orEmpty(), section?.flag("hidden") == true) { qrFor = null }
+        WifiQrDialog(iface, section.wifiKey(iface.encryption), section?.flag("hidden") == true) { qrFor = null }
     }
     editing?.let { iface ->
         val section = data.value?.sections?.firstOrNull { it.name == iface.section }
@@ -195,12 +210,6 @@ fun WifiScreen() {
         }
     }
 }
-
-/**
- * Whether the network has one password for everybody, told apart as OpenWrt's netifd-wireless.sh does ("wpa-psk2" too).
- * With Enterprise the same field is an old place for the RADIUS server's secret, with WEP the number of the key in use.
- */
-internal fun onePassword(encryption: String): Boolean = encryption.startsWith("sae") || ("psk" in encryption && !encryption.startsWith("wpa3"))
 
 /**
  * What a router takes as a new Wi-Fi password (OpenWrt's hostapd.sh): 8 to 63 characters, or a ready-made key of 64 hex

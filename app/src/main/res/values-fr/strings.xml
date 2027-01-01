@@ -816,6 +816,8 @@
     <string name="wifi_qr_body">Pointez l’appareil photo d’un téléphone sur le code pour rejoindre ce réseau. Le code contient le mot de passe : ne le montrez qu’aux personnes à qui vous donneriez le mot de passe.</string>
     <string name="wifi_qr_body_open">Pointez l’appareil photo d’un téléphone sur le code pour rejoindre ce réseau. Il n’a pas de mot de passe.</string>
     <string name="wifi_qr_description">Code QR pour rejoindre %1$s</string>
+    <string name="wifi_qr_no_shared">Pas de code : ce réseau n’a pas un mot de passe unique pour tous.</string>
+    <string name="wifi_qr_no_key">Pas de code : le routeur ne donne pas le mot de passe.</string>
     <string name="fw_rule_add">Ajouter une règle de trafic</string>
     <string name="fw_rule_edit">Modifier ou supprimer une règle</string>
     <string name="fw_rule_edit_title">Modifier la règle de trafic</string>

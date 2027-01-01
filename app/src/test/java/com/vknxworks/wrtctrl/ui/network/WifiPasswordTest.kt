@@ -1,5 +1,6 @@
 package com.vknxworks.wrtctrl.ui.network
 
+import com.vknxworks.wrtctrl.data.qr.onePassword
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

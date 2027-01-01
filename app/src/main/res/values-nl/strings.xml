@@ -817,6 +817,8 @@
     <string name="wifi_qr_body">Richt de camera van een telefoon op de code om met dit netwerk te verbinden. De code bevat het wachtwoord: toon hem alleen aan wie je het wachtwoord zou geven.</string>
     <string name="wifi_qr_body_open">Richt de camera van een telefoon op de code om met dit netwerk te verbinden. Het heeft geen wachtwoord.</string>
     <string name="wifi_qr_description">QR-code om met %1$s te verbinden</string>
+    <string name="wifi_qr_no_shared">Geen code: dit netwerk heeft niet één wachtwoord voor iedereen.</string>
+    <string name="wifi_qr_no_key">Geen code: de router geeft het wachtwoord niet.</string>
     <string name="fw_rule_add">Verkeersregel toevoegen</string>
     <string name="fw_rule_edit">Een regel wijzigen of verwijderen</string>
     <string name="fw_rule_edit_title">Verkeersregel wijzigen</string>

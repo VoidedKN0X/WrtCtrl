@@ -816,6 +816,8 @@
     <string name="wifi_qr_body">Richte die Kamera eines Handys auf den Code, um diesem Netzwerk beizutreten. Der Code enthält das Passwort: Zeig ihn nur Leuten, denen du auch das Passwort geben würdest.</string>
     <string name="wifi_qr_body_open">Richte die Kamera eines Handys auf den Code, um diesem Netzwerk beizutreten. Es hat kein Passwort.</string>
     <string name="wifi_qr_description">QR-Code, um %1$s beizutreten</string>
+    <string name="wifi_qr_no_shared">Kein Code: Dieses Netzwerk hat kein gemeinsames Passwort für alle.</string>
+    <string name="wifi_qr_no_key">Kein Code: Der Router gibt das Passwort nicht heraus.</string>
     <string name="fw_rule_add">Traffic-Regel hinzufügen</string>
     <string name="fw_rule_edit">Eine Regel ändern oder löschen</string>
     <string name="fw_rule_edit_title">Traffic-Regel ändern</string>

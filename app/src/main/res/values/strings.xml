@@ -847,6 +847,8 @@
     <string name="wifi_qr_body">Point a phone’s camera at the code to join this network. The code contains the password: only show it to people you’d give the password to.</string>
     <string name="wifi_qr_body_open">Point a phone’s camera at the code to join this network. It has no password.</string>
     <string name="wifi_qr_description">QR code to join %1$s</string>
+    <string name="wifi_qr_no_shared">No code: this network has no single password for everybody.</string>
+    <string name="wifi_qr_no_key">No code: the router doesn’t give the password.</string>
     <string name="fw_rule_add">Add traffic rule</string>
     <string name="fw_rule_edit">Change or delete a rule</string>
     <string name="fw_rule_edit_title">Change traffic rule</string>
